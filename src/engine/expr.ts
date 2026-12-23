@@ -78,9 +78,10 @@ const BINARY: Record<string, { fn: Bin; symmetric: boolean }> = {
   min: { fn: (x, y) => Math.min(x, y), symmetric: true },
   lcm: { fn: (x, y) => (x > 0 && y > 0 ? lcm(x, y) : null), symmetric: true },
   gcd: { fn: (x, y) => (x > 0 && y > 0 ? gcd(x, y) : null), symmetric: true },
-  // Whatever the question says to do: the novice copies the sign in the middle.
+  // Whatever the question says to do: the novice copies the sign in the middle. If the numbers are
+  // the wrong way round for taking away, she takes the small one from the big one and moves on.
   same: {
-    fn: (x, y, ctx) => (ctx.op === '-' ? x - y : ctx.op === '×' ? x * y : x + y),
+    fn: (x, y, ctx) => (ctx.op === '-' ? Math.abs(x - y) : ctx.op === '×' ? x * y : x + y),
     symmetric: false,
   },
 };
