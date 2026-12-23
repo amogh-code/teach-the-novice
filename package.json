@@ -1,0 +1,35 @@
+{
+  "name": "teach-the-novice",
+  "version": "1.0.0",
+  "description": "Learn something by teaching it to a simulated student who makes real mistakes for real reasons. No language model, no server.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Amogh Sai Krishnan (https://amogh-code.github.io/)",
+  "homepage": "https://amogh-code.github.io/teach-the-novice/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amogh-code/teach-the-novice.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "tsc --noEmit",
+    "format": "prettier --write src tests tools"
+  },
+  "devDependencies": {
+    "@fontsource-variable/eczar": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

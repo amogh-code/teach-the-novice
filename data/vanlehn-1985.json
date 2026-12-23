@@ -1,0 +1,865 @@
+{
+ "source": "VanLehn, K. (1985). Arithmetic Procedures are Induced from Examples. Xerox PARC report ISL-12 (DTIC ADA169361), appendix.",
+ "url": "https://apps.dtic.mil/sti/pdfs/ADA169361.pdf",
+ "pupils": 1147,
+ "bugs": [
+  {
+   "name": "0-N=0/AFTER/BORROW",
+   "top": 113,
+   "bottom": 28,
+   "answer": 105,
+   "alone": 2,
+   "combined": 3,
+   "what": "Writes 0 when the top became 0 by lending",
+   "rule": {
+    "column": "if(T=0&lent,0,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "0-N=0/EXCEPT/AFTER/BORROW",
+   "top": 80,
+   "bottom": 25,
+   "answer": 60,
+   "alone": 0,
+   "combined": 2,
+   "what": "Writes 0 when the top was 0 from the start",
+   "rule": {
+    "column": "if(T=0&!lent,0,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "0-N=N/AFTER/BORROW",
+   "top": 113,
+   "bottom": 28,
+   "answer": 125,
+   "alone": 1,
+   "combined": 6,
+   "what": "Writes the bottom digit when the top became 0 by lending",
+   "rule": {
+    "column": "if(T=0&lent,B,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "0-N=N/EXCEPT/AFTER/BORROW",
+   "top": 80,
+   "bottom": 25,
+   "answer": 65,
+   "alone": 4,
+   "combined": 7,
+   "what": "Writes the bottom digit when the top was 0 from the start",
+   "rule": {
+    "column": "if(T=0&!lent,B,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "1-1=0/AFTER/BORROW",
+   "top": 113,
+   "bottom": 18,
+   "answer": 105,
+   "alone": 1,
+   "combined": 7,
+   "what": "Writes 0 for one minus one after the top one has lent",
+   "rule": {
+    "column": "if(was=B&lent,0,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "1-1=1/AFTER/BORROW",
+   "top": 113,
+   "bottom": 18,
+   "answer": 115,
+   "alone": 0,
+   "combined": 2,
+   "what": "Writes 1 for one minus one after the top one has lent",
+   "rule": {
+    "column": "if(was=B&lent,B,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "ALWAYS/BORROW/LEFT",
+   "top": 602,
+   "bottom": 137,
+   "answer": 375,
+   "alone": 6,
+   "combined": 0,
+   "what": "Takes every borrow from the far left",
+   "rule": {
+    "lender": "first(last)"
+   }
+  },
+  {
+   "name": "BLANK/INSTEAD/OF/BORROW",
+   "top": 208,
+   "bottom": 113,
+   "answer": 15,
+   "alone": 0,
+   "combined": 1,
+   "what": "Leaves a gap where a borrow is needed",
+   "rule": {
+    "column": "if(T<B,'',gap(B,T))"
+   }
+  },
+  {
+   "name": "BORROW/ACROSS/SECOND/ZERO",
+   "top": 1003,
+   "bottom": 358,
+   "answer": 45,
+   "alone": 2,
+   "combined": 5,
+   "what": "Skips the second of two zeros"
+  },
+  {
+   "name": "BORROW/ACROSS/ZERO",
+   "top": 303,
+   "bottom": 78,
+   "answer": 135,
+   "alone": 13,
+   "combined": 29,
+   "what": "Skips a zero and borrows from the next column",
+   "rule": {
+    "lender": "first(T!=0)"
+   }
+  },
+  {
+   "name": "BORROW/ACROSS/ZERO/OVER/BLANK",
+   "top": 103,
+   "bottom": 8,
+   "answer": 5,
+   "alone": 0,
+   "combined": 10,
+   "what": "Skips a zero with nothing under it",
+   "rule": {
+    "lender": "first(T=0&blank)"
+   }
+  },
+  {
+   "name": "BORROW/ACROSS/ZERO/OVER/ZERO",
+   "top": 303,
+   "bottom": 208,
+   "answer": 5,
+   "alone": 1,
+   "combined": 14,
+   "what": "Skips a zero with a zero under it",
+   "rule": {
+    "lender": "first(T=0&B=0)"
+   }
+  },
+  {
+   "name": "BORROW/DIFF/0-N=N&SMALL-LARGE=0",
+   "top": 204,
+   "bottom": 119,
+   "answer": 110,
+   "alone": 4,
+   "combined": 0,
+   "what": "Writes the bottom under a zero, and 0 when the top is smaller",
+   "rule": {
+    "column": "if(T=0,B,if(T<B,0,gap(B,T)))"
+   }
+  },
+  {
+   "name": "BORROW/DONT/DECREMENT/TOP/SMALLER",
+   "top": 563,
+   "bottom": 388,
+   "answer": 185,
+   "alone": 2,
+   "combined": 1,
+   "what": "Takes nothing from a column whose top is smaller",
+   "rule": {
+    "lend": "if(T<B,T,if(T=0,'on',sub(T,1)))"
+   }
+  },
+  {
+   "name": "BORROW/DONT/DECREMENT/UNLESS/BOTTOM/SMALLER",
+   "top": 563,
+   "bottom": 388,
+   "answer": 185,
+   "alone": 2,
+   "combined": 2,
+   "what": "Takes one only where the bottom is smaller",
+   "rule": {
+    "lend": "if(B<T,sub(T,1),T)"
+   }
+  },
+  {
+   "name": "BORROW/FROM/ALL/ZERO",
+   "top": 203,
+   "bottom": 98,
+   "answer": 205,
+   "alone": 1,
+   "combined": 0,
+   "what": "Turns zeros into nines but takes nothing beyond them",
+   "rule": {
+    "lend": "if(via0,T,if(T=0,'on',sub(T,1)))"
+   }
+  },
+  {
+   "name": "BORROW/FROM/BOTTOM/INSTEAD/OF/ZERO",
+   "top": 203,
+   "bottom": 158,
+   "answer": 65,
+   "alone": 0,
+   "combined": 1,
+   "what": "Takes one from the bottom digit when the top is zero",
+   "rule": {
+    "lend": "if(T=0,'under',sub(T,1))"
+   }
+  },
+  {
+   "name": "BORROW/FROM/ONE/IS/NINE",
+   "top": 113,
+   "bottom": 58,
+   "answer": 145,
+   "alone": 0,
+   "combined": 2,
+   "what": "Turns a lending one into nine",
+   "rule": {
+    "lend": "if(T=1,9,if(T=0,'on',sub(T,1)))"
+   }
+  },
+  {
+   "name": "BORROW/FROM/ONE/IS/TEN",
+   "top": 913,
+   "bottom": 78,
+   "answer": 935,
+   "alone": 0,
+   "combined": 1,
+   "what": "Turns a lending one into ten",
+   "rule": {
+    "lend": "if(T=1,10,if(T=0,'on',sub(T,1)))"
+   }
+  },
+  {
+   "name": "BORROW/FROM/ZERO",
+   "top": 103,
+   "bottom": 45,
+   "answer": 158,
+   "alone": 10,
+   "combined": 4,
+   "what": "Turns a lending zero into nine and stops",
+   "rule": {
+    "lend": "if(T=0,9,sub(T,1))"
+   }
+  },
+  {
+   "name": "BORROW/FROM/ZERO&LEFT/TEN/OK",
+   "top": 803,
+   "bottom": 508,
+   "answer": 395,
+   "alone": 1,
+   "combined": 1,
+   "what": "Turns a lending zero into nine unless it is part of a ten"
+  },
+  {
+   "name": "BORROW/FROM/ZERO/IS/TEN",
+   "top": 800,
+   "bottom": 168,
+   "answer": 742,
+   "alone": 1,
+   "combined": 1,
+   "what": "Turns a lending zero into ten and stops",
+   "rule": {
+    "lend": "if(T=0,10,sub(T,1))"
+   }
+  },
+  {
+   "name": "BORROW/INTO/ONE=TEN",
+   "top": 321,
+   "bottom": 89,
+   "answer": 221,
+   "alone": 0,
+   "combined": 5,
+   "what": "Turns a borrowing one into ten, not eleven",
+   "rule": {
+    "receive": "if(T=1,10,add(10,T))"
+   }
+  },
+  {
+   "name": "BORROW/NO/DECREMENT",
+   "top": 143,
+   "bottom": 28,
+   "answer": 125,
+   "alone": 10,
+   "combined": 8,
+   "what": "Adds ten but never takes the one away",
+   "rule": {
+    "lend": "T"
+   }
+  },
+  {
+   "name": "BORROW/NO/DECREMENT/EXCEPT/LAST",
+   "top": 313,
+   "bottom": 228,
+   "answer": 95,
+   "alone": 4,
+   "combined": 2,
+   "what": "Takes the one away only in the last column",
+   "rule": {
+    "lend": "if(last,sub(T,1),T)"
+   }
+  },
+  {
+   "name": "BORROW/ONCE/THEN/SMALLER/FROM/LARGER",
+   "top": 133,
+   "bottom": 38,
+   "answer": 115,
+   "alone": 0,
+   "combined": 12,
+   "what": "Borrows once, then takes small from large",
+   "rule": {
+    "column": "if(any,gap(B,T),if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "BORROW/ONLY/ONCE",
+   "top": 1250,
+   "bottom": 1088,
+   "answer": 262,
+   "alone": 0,
+   "combined": 1,
+   "what": "Takes one away only the first time",
+   "rule": {
+    "lend": "if(any,T,if(T=0,'on',sub(T,1)))"
+   }
+  },
+  {
+   "name": "BORROW/SKIP/EQUAL",
+   "top": 293,
+   "bottom": 198,
+   "answer": 5,
+   "alone": 0,
+   "combined": 4,
+   "what": "Skips columns whose digits match",
+   "rule": {
+    "lender": "first(T!=B)"
+   }
+  },
+  {
+   "name": "BORROW/TREAT/ONE/AS/ZERO",
+   "top": 313,
+   "bottom": 158,
+   "answer": 145,
+   "alone": 0,
+   "combined": 1,
+   "what": "Treats a lending one as if it were a zero",
+   "rule": {
+    "lend": "if(T<=1,'on',sub(T,1))"
+   }
+  },
+  {
+   "name": "CANT/SUBTRACT",
+   "top": 1003,
+   "bottom": 87,
+   "answer": -1,
+   "alone": 1,
+   "combined": 0,
+   "what": "Gives up on every problem"
+  },
+  {
+   "name": "DECREMENT/ALL/ON/MULTIPLE/ZERO",
+   "top": 400,
+   "bottom": 199,
+   "answer": 200,
+   "alone": 3,
+   "combined": 3,
+   "what": "A zero that borrows from a zero becomes nine, not ten",
+   "rule": {
+    "receive": "if(from0,9,add(10,T))"
+   }
+  },
+  {
+   "name": "DECREMENT/LEFTMOST/ZERO/ONLY",
+   "top": 1003,
+   "bottom": 958,
+   "answer": 1055,
+   "alone": 1,
+   "combined": 0,
+   "what": "Among several zeros, fixes only the far left one"
+  },
+  {
+   "name": "DECREMENT/ONE/TO/ELEVEN",
+   "top": 613,
+   "bottom": 238,
+   "answer": 385,
+   "alone": 0,
+   "combined": 1,
+   "what": "Turns a lending one into eleven and keeps going",
+   "rule": {
+    "lend": "if(T=1,'on+',if(T=0,'on',sub(T,1)))"
+   }
+  },
+  {
+   "name": "DECREMENT/TOP/LEQ/IS/EIGHT",
+   "top": 283,
+   "bottom": 198,
+   "answer": 95,
+   "alone": 1,
+   "combined": 1,
+   "what": "Writes eight when the lending top is not bigger"
+  },
+  {
+   "name": "DIFF/0-N=0",
+   "top": 140,
+   "bottom": 21,
+   "answer": 120,
+   "alone": 0,
+   "combined": 10,
+   "what": "Zero take away anything is zero",
+   "rule": {
+    "column": "if(T=0,0,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "DIFF/0-N=0&N-0=0",
+   "top": 308,
+   "bottom": 293,
+   "answer": 105,
+   "alone": 0,
+   "combined": 3,
+   "what": "Anything with a zero in it is zero"
+  },
+  {
+   "name": "DIFF/0-N=N",
+   "top": 140,
+   "bottom": 21,
+   "answer": 121,
+   "alone": 1,
+   "combined": 37,
+   "what": "Zero take away a number is that number",
+   "rule": {
+    "column": "if(T=0,B,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "DIFF/0-N=N&N-0=0",
+   "top": 302,
+   "bottom": 192,
+   "answer": 290,
+   "alone": 1,
+   "combined": 0,
+   "what": "Zero minus a number is the number, a number minus zero is zero"
+  },
+  {
+   "name": "DIFF/0-N=N/WHEN/BORROW/FROM/ZERO",
+   "top": 1003,
+   "bottom": 892,
+   "answer": 291,
+   "alone": 0,
+   "combined": 2,
+   "what": "Writes the bottom under a zero when the next top is also zero"
+  },
+  {
+   "name": "DIFF/N-0=0",
+   "top": 403,
+   "bottom": 208,
+   "answer": 105,
+   "alone": 0,
+   "combined": 2,
+   "what": "A number take away zero is zero",
+   "rule": {
+    "column": "if(B=0,B,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "DIFF/N-N=N",
+   "top": 235,
+   "bottom": 134,
+   "answer": 131,
+   "alone": 0,
+   "combined": 1,
+   "what": "Matching digits give that digit",
+   "rule": {
+    "column": "if(T=B,B,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "DOESNT/BORROW/EXCEPT/LAST",
+   "top": 345,
+   "bottom": 120,
+   "answer": 225,
+   "alone": 0,
+   "combined": 1,
+   "what": "Stops at a borrow unless it is the last one"
+  },
+  {
+   "name": "DONT/DECREMENT/ZERO",
+   "top": 603,
+   "bottom": 138,
+   "answer": 475,
+   "alone": 3,
+   "combined": 4,
+   "what": "Leaves a zero at ten after it has borrowed",
+   "rule": {
+    "lend": "if(T=0,'on+',sub(T,1))"
+   }
+  },
+  {
+   "name": "DONT/DECREMENT/ZERO/OVER/BLANK",
+   "top": 103,
+   "bottom": 8,
+   "answer": 105,
+   "alone": 4,
+   "combined": 2,
+   "what": "Takes nothing from a zero with nothing under it",
+   "rule": {
+    "lend": "if(T=0&blank,T,if(T=0,'on',sub(T,1)))"
+   }
+  },
+  {
+   "name": "DONT/DECREMENT/ZERO/UNTIL/BOTTOM/BLANK",
+   "top": 304,
+   "bottom": 259,
+   "answer": 55,
+   "alone": 0,
+   "combined": 1,
+   "what": "Leaves a zero at ten unless there is nothing under it"
+  },
+  {
+   "name": "DOUBLE/DECREMENT/ONE",
+   "top": 313,
+   "bottom": 128,
+   "answer": 175,
+   "alone": 1,
+   "combined": 2,
+   "what": "Turns a lending one into nine and keeps going",
+   "rule": {
+    "lend": "if(T<=1,'on',sub(T,1))"
+   }
+  },
+  {
+   "name": "FORGET/BORROW/OVER/BLANKS",
+   "top": 143,
+   "bottom": 88,
+   "answer": 155,
+   "alone": 1,
+   "combined": 3,
+   "what": "Forgets the one it took when nothing is underneath",
+   "rule": {
+    "lend": "if(blank,T,if(T=0,'on',sub(T,1)))"
+   }
+  },
+  {
+   "name": "IGNORE/LEFTMOST/ONE/OVER/BLANK",
+   "top": 188,
+   "bottom": 33,
+   "answer": 55,
+   "alone": 0,
+   "combined": 6,
+   "what": "Ignores a one with nothing under it",
+   "rule": {
+    "bare": "if(T=1,'',T)"
+   }
+  },
+  {
+   "name": "N-N/AFTER/BORROW/CAUSES/BORROW",
+   "top": 1073,
+   "bottom": 168,
+   "answer": 8105,
+   "alone": 0,
+   "combined": 2,
+   "what": "Borrows for a matching pair that has just lent"
+  },
+  {
+   "name": "N-N/CAUSES/BORROW",
+   "top": 288,
+   "bottom": 83,
+   "answer": 1105,
+   "alone": 1,
+   "combined": 0,
+   "what": "Borrows for any matching pair",
+   "rule": {
+    "column": "if(T<=B,'borrow',gap(B,T))"
+   }
+  },
+  {
+   "name": "N-N=1/AFTER/BORROW",
+   "top": 354,
+   "bottom": 159,
+   "answer": 215,
+   "alone": 1,
+   "combined": 3,
+   "what": "Writes 1 for a pair that matched before lending"
+  },
+  {
+   "name": "ONLY/DO/UNITS",
+   "top": 78,
+   "bottom": 52,
+   "answer": 6,
+   "alone": 0,
+   "combined": 1,
+   "what": "Does only the ones column"
+  },
+  {
+   "name": "QUIT/WHEN/BOTTOM/BLANK",
+   "top": 178,
+   "bottom": 59,
+   "answer": 19,
+   "alone": 0,
+   "combined": 5,
+   "what": "Stops when the bottom number runs out",
+   "rule": {
+    "bare": "'stop'"
+   }
+  },
+  {
+   "name": "SMALLER/FROM/LARGER",
+   "top": 253,
+   "bottom": 118,
+   "answer": 145,
+   "alone": 103,
+   "combined": 12,
+   "what": "Takes the small digit from the large one",
+   "rule": {
+    "column": "gap(B,T)"
+   }
+  },
+  {
+   "name": "SMALLER/FROM/LARGER/EXCEPT/LAST",
+   "top": 313,
+   "bottom": 228,
+   "answer": 95,
+   "alone": 0,
+   "combined": 3,
+   "what": "Takes small from large, but borrows from the last column"
+  },
+  {
+   "name": "SMALLER/FROM/LARGER/INSTEAD/OF/BORROW/FROM/ZERO",
+   "top": 101,
+   "bottom": 56,
+   "answer": 55,
+   "alone": 0,
+   "combined": 5,
+   "what": "Takes small from large rather than borrow from a zero",
+   "rule": {
+    "column": "if(next=0,gap(B,T),if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "SMALLER/FROM/LARGER/INSTEAD/OF/BORROW/UNLESS/BOTTOM/SMALLER",
+   "top": 300,
+   "bottom": 39,
+   "answer": 339,
+   "alone": 2,
+   "combined": 5,
+   "what": "Takes small from large unless the next column has plenty"
+  },
+  {
+   "name": "SMALLER/FROM/LARGER/WHEN/BORROWED/FROM",
+   "top": 133,
+   "bottom": 38,
+   "answer": 115,
+   "alone": 0,
+   "combined": 7,
+   "what": "Takes small from large in a column that has lent",
+   "rule": {
+    "column": "if(lent,gap(B,T),if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "STOPS/BORROW/AT/MULTIPLE/ZERO",
+   "top": 1003,
+   "bottom": 358,
+   "answer": 655,
+   "alone": 2,
+   "combined": 1,
+   "what": "Takes nothing from two zeros in a row",
+   "rule": {
+    "lend": "if(T=0&next=0,T,if(T=0,'on',sub(T,1)))"
+   }
+  },
+  {
+   "name": "STOPS/BORROW/AT/ZERO",
+   "top": 203,
+   "bottom": 178,
+   "answer": 35,
+   "alone": 34,
+   "combined": 30,
+   "what": "Takes nothing from a zero",
+   "rule": {
+    "lend": "if(T=0,T,sub(T,1))"
+   }
+  },
+  {
+   "name": "SUB/ONE/OVER/BLANK",
+   "top": 343,
+   "bottom": 28,
+   "answer": 215,
+   "alone": 0,
+   "combined": 2,
+   "what": "Takes one off any digit with nothing under it",
+   "rule": {
+    "bare": "sub(T,1)"
+   }
+  },
+  {
+   "name": "TOP/INSTEAD/OF/BORROW/FROM/ZERO",
+   "top": 300,
+   "bottom": 39,
+   "answer": 270,
+   "alone": 0,
+   "combined": 1,
+   "what": "Writes the top digit rather than borrow from a zero"
+  },
+  {
+   "name": "TREAT/TOP/ZERO/AS/TEN",
+   "top": 109,
+   "bottom": 81,
+   "answer": 128,
+   "alone": 0,
+   "combined": 1,
+   "what": "Treats a zero on top as a ten"
+  },
+  {
+   "name": "X-N=0/AFTER/BORROW",
+   "top": 313,
+   "bottom": 98,
+   "answer": 305,
+   "alone": 0,
+   "combined": 1,
+   "what": "Writes 0 in a column that has lent",
+   "rule": {
+    "column": "if(lent,0,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "X-N=N/AFTER/BORROW",
+   "top": 313,
+   "bottom": 98,
+   "answer": 395,
+   "alone": 0,
+   "combined": 1,
+   "what": "Writes the bottom digit in a column that has lent",
+   "rule": {
+    "column": "if(lent,B,if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "ZERO/INSTEAD/OF/BORROW",
+   "top": 140,
+   "bottom": 28,
+   "answer": 120,
+   "alone": 1,
+   "combined": 0,
+   "what": "Writes 0 where a borrow is needed",
+   "rule": {
+    "column": "if(T<B,0,gap(B,T))"
+   }
+  },
+  {
+   "name": "ADD/INSTEAD/OF/SUB",
+   "top": 118,
+   "bottom": 5,
+   "answer": 123,
+   "alone": 1,
+   "combined": 0,
+   "what": "Adds"
+  },
+  {
+   "name": "ADD/LR/DECREMENT/ANSWER/CARRY/TO/RIGHT",
+   "top": 411,
+   "bottom": 215,
+   "answer": 527,
+   "alone": 1,
+   "combined": 0,
+   "what": "Adds left to right, carrying the wrong way"
+  },
+  {
+   "name": "BORROW/ACROSS/TOP/SMALLER/DECREMENTING/TO",
+   "top": 183,
+   "bottom": 95,
+   "answer": 97,
+   "alone": 2,
+   "combined": 0,
+   "what": "Skips columns with a smaller top, adding ten to them"
+  },
+  {
+   "name": "BORROW/ONLY/FROM/TOP/SMALLER",
+   "top": 9283,
+   "bottom": 3566,
+   "answer": 5627,
+   "alone": 1,
+   "combined": 3,
+   "what": "Borrows only from columns that need help themselves"
+  },
+  {
+   "name": "BORROW/UNIT/DIFF",
+   "top": 86,
+   "bottom": 29,
+   "answer": 30,
+   "alone": 0,
+   "combined": 1,
+   "what": "Borrows exactly the difference"
+  },
+  {
+   "name": "DECREMENT/MULTIPLE/ZEROS/BY/NUMBER/TO/LEFT",
+   "top": 8002,
+   "bottom": 1714,
+   "answer": 6278,
+   "alone": 1,
+   "combined": 1,
+   "what": "Takes more from zeros further left"
+  },
+  {
+   "name": "DECREMENT/MULTIPLE/ZEROS/BY/NUMBER/TO/RIGHT",
+   "top": 8002,
+   "bottom": 1714,
+   "answer": 6188,
+   "alone": 3,
+   "combined": 1,
+   "what": "Takes more from zeros further right"
+  },
+  {
+   "name": "DONT/WRITE/ZERO",
+   "top": 24,
+   "bottom": 14,
+   "answer": 1,
+   "alone": 1,
+   "combined": 3,
+   "what": "Leaves a gap instead of writing 0",
+   "rule": {
+    "column": "if(T=B,'',if(T<B,'borrow',gap(B,T)))"
+   }
+  },
+  {
+   "name": "SIMPLE/PROBLEM/STUTTER/SUBTRACT",
+   "top": 348,
+   "bottom": 2,
+   "answer": 126,
+   "alone": 1,
+   "combined": 0,
+   "what": "Takes a single digit from every column",
+   "rule": {
+    "bare": "sub(T,L)"
+   }
+  },
+  {
+   "name": "STUTTER/SUBTRACT",
+   "top": 4369,
+   "bottom": 22,
+   "answer": 2147,
+   "alone": 2,
+   "combined": 0,
+   "what": "Keeps taking the last bottom digit away",
+   "rule": {
+    "bare": "sub(T,L)"
+   }
+  },
+  {
+   "name": "SUB/BOTTOM/FROM/TOP",
+   "top": 42,
+   "bottom": 0,
+   "answer": 594,
+   "alone": 1,
+   "combined": 0,
+   "what": "Special cases for zeros and ones (example unreadable in the scan)"
+  },
+  {
+   "name": "SUB/COPY/LEAST/BOTTOM/MOST/TOP",
+   "top": 648,
+   "bottom": 231,
+   "answer": 631,
+   "alone": 1,
+   "combined": 0,
+   "what": "Copies half of each number"
+  }
+ ]
+}
