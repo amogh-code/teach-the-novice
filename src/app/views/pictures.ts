@@ -33,9 +33,16 @@ export function lengths(real: Piece[], hers: Piece[], title: string): string {
         at += p.off ? -p.size : p.size;
         const [x, w] = [15 + from * unit, Math.max(0, p.size * unit)];
         const delay = `style="--d:${f(start + i * 0.35)}s"`;
+        // A piece that gets taken away sits on top, so the label moves to what stays visible.
+        const next = list[i + 1];
+        const clear = next?.off ? Math.max(0, w - next.size * unit) : w;
+        const label =
+          clear > (next?.off ? 34 : 16)
+            ? text(x + clear / 2, y + 27, p.label)
+            : text(x + w / 2, y - 5, p.label, 'tiny');
         return (
           `<g class="grow ${p.off ? 'off' : cls}" ${delay}><rect x="${f(x)}" y="${p.off ? y + 6 : y}" width="${f(w)}" height="${p.off ? 28 : 40}" rx="3"/>` +
-          (w > 16 ? text(x + w / 2, y + 27, p.label) : text(x + w / 2, y - 5, p.label, 'tiny')) +
+          label +
           `</g>`
         );
       })

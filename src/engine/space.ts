@@ -1,5 +1,5 @@
 import { both, when, type Ctx, type Expr, type Value } from './expr.ts';
-import { makeRng } from './rng.ts';
+import { add, makeRng } from './rng.ts';
 import { work, type Step } from './run.ts';
 import type { Grammar, Hole, Subject } from './subject.ts';
 
@@ -129,9 +129,30 @@ export function spell(grammar: Grammar): Weighted[] {
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 
-const show = (v: Value) => (v === null ? '·' : v);
-const signature = (rule: Expr, probes: readonly Ctx[]) =>
-  probes.map((ctx) => show(rule.run(ctx))).join('|');
+/**
+ * Everything a rule does, boiled down to one number: run it in every situation and mix the results
+ * into 53 bits. Two rules that always do the same thing get the same number. With a few thousand
+ * rules the chance of two different ones colliding is about one in a billion.
+ */
+function signature(rule: Expr, probes: readonly Ctx[]): number {
+  let [a, b] = [0x811c9dc5, 0x9e3779b9];
+  for (let i = 0; i < probes.length; i++) {
+    const v = codeOf(rule.run(probes[i]!));
+    a = Math.imul(a ^ v, 0x01000193);
+    a ^= a >>> 15;
+    b = Math.imul(b + v, 0x5bd1e995);
+    b ^= b >>> 13;
+  }
+  return (a >>> 0) * 0x200000 + (b >>> 11);
+}
+const codes = new Map<Value, number>();
+/** Small whole numbers stand for themselves. Anything else gets a number of its own. */
+function codeOf(v: Value): number {
+  if (typeof v === 'number' && Number.isInteger(v) && v > -1e6 && v < 1e6) return v;
+  let code = codes.get(v);
+  if (code === undefined) codes.set(v, (code = 0x40000000 + codes.size));
+  return code;
+}
 
 const cache = new WeakMap<Subject, Mindset>();
 
@@ -139,16 +160,50 @@ const cache = new WeakMap<Subject, Mindset>();
 export function mindset(subject: Subject): Mindset {
   const hit = cache.get(subject);
   if (hit) return hit;
+  const work = build(subject);
+  for (;;) {
+    const { done, value } = work.next();
+    if (done) return value;
+  }
+}
 
-  const spelled = new Map(subject.holes.map((h) => [h.id, spell(h.grammar)] as const));
-  const { onPath, all } = situations(subject, spelled);
+/** Already built, so `mindset` will answer at once. */
+export const ready = (subject: Subject): boolean => cache.has(subject);
+
+/**
+ * The same as `mindset`, a little at a time. `rest` is called often. Whenever it returns a promise
+ * the work stops until that promise is kept, so a slow phone can keep drawing in between.
+ */
+export async function prepare(
+  subject: Subject,
+  rest: () => Promise<void> | undefined,
+): Promise<void> {
+  if (cache.has(subject)) return;
+  const work = build(subject);
+  while (!work.next().done) {
+    const pause = rest();
+    if (pause) await pause;
+    // Someone may have needed it in a hurry and built it meanwhile.
+    if (cache.has(subject)) return;
+  }
+}
+
+function* build(subject: Subject): Generator<void, Mindset> {
+  const spelled = new Map<string, Weighted[]>();
+  for (const h of subject.holes) {
+    spelled.set(h.id, spell(h.grammar));
+    yield;
+  }
+  const { onPath, all } = yield* situations(subject, spelled);
 
   const spaces = new Map<string, Space>();
   for (const hole of subject.holes) {
     const probes = [...all.get(hole.id)!.values()];
     const here = [...onPath.get(hole.id)!.values()];
-    const classes = new Map<string, Weighted>();
+    const classes = new Map<number, Weighted>();
+    let n = 0;
     for (const w of spelled.get(hole.id)!) {
+      if (++n % 48 === 0) yield;
       const sig = signature(w.rule, probes);
       const seen = classes.get(sig);
       if (!seen) classes.set(sig, { ...w });
@@ -172,9 +227,12 @@ export function mindset(subject: Subject): Mindset {
     const total = prior.reduce((a, b) => a + b, 0);
     for (let i = 0; i < prior.length; i++) prior[i]! /= total;
 
-    const right = Uint8Array.from(list, (w) =>
-      here.every((ctx) => hole.ok(ctx, w.rule.run(ctx))) ? 1 : 0,
-    );
+    const right = new Uint8Array(list.length);
+    for (let i = 0; i < list.length; i++) {
+      if (i % 200 === 199) yield;
+      const { rule } = list[i]!;
+      right[i] = here.every((ctx) => hole.ok(ctx, rule.run(ctx))) ? 1 : 0;
+    }
     if (!right.includes(1)) throw new Error(`${subject.id}/${hole.id}: no rule is right`);
 
     spaces.set(hole.id, {
@@ -198,13 +256,16 @@ export function mindset(subject: Subject): Mindset {
  * A situation is "on path" if every decision before it was acceptable: only those count when we ask
  * whether a rule is right.
  */
-function situations(subject: Subject, spelled: Map<string, Weighted[]>) {
+function* situations(subject: Subject, spelled: Map<string, Weighted[]>) {
   const rng = makeRng(`situations/${subject.id}`);
   const onPath = new Map(subject.holes.map((h) => [h.id, new Map<string, Ctx>()] as const));
   const all = new Map(subject.holes.map((h) => [h.id, new Map<string, Ctx>()] as const));
   const holes = new Map(subject.holes.map((h) => [h.id, h] as const));
   const weights = new Map(
-    [...spelled].map(([id, list]) => [id, list.map((w) => Math.sqrt(w.p))] as const),
+    [...spelled].map(([id, list]) => {
+      const each = Float64Array.from(list, (w) => Math.sqrt(w.p));
+      return [id, { each, total: add(each) }] as const;
+    }),
   );
   const CAP = 260;
 
@@ -218,7 +279,8 @@ function situations(subject: Subject, spelled: Map<string, Weighted[]>) {
     } else if (any.size < CAP * 2 && !any.has(key)) any.set(key, ctx);
   };
 
-  for (let round = 0; round < 90; round++)
+  for (let round = 0; round < 90; round++) {
+    yield;
     for (const family of subject.families) {
       const problem = family.make(rng);
       // Half the runs try hard to be right, so that on-path situations are well covered.
@@ -229,9 +291,10 @@ function situations(subject: Subject, spelled: Map<string, Weighted[]>) {
           const hole = holes.get(id);
           if (!hole) throw new Error(`${subject.id}: no hole called ${id}`);
           const list = spelled.get(id)!;
+          const { each, total } = weights.get(id)!;
           let value: Value = null;
           for (let tries = 0; tries < (careful ? 400 : 6); tries++) {
-            value = list[rng.draw(weights.get(id)!)]!.rule.run(ctx);
+            value = list[rng.draw(each, total)]!.rule.run(ctx);
             if (value !== null && (!careful || hole.ok(ctx, value))) break;
           }
           if (value === null) return undefined;
@@ -240,5 +303,6 @@ function situations(subject: Subject, spelled: Map<string, Weighted[]>) {
         });
       }
     }
+  }
   return { onPath, all };
 }

@@ -10,8 +10,11 @@ export interface Rng {
   /** True with probability p. */
   chance(p: number): boolean;
   pick<T>(items: readonly T[]): T;
-  /** An index drawn in proportion to the weights. Returns -1 if every weight is zero. */
-  draw(weights: ArrayLike<number>): number;
+  /**
+   * An index drawn in proportion to the weights. Returns -1 if every weight is zero. Pass `total`
+   * when you draw from the same long list many times and already know what it adds up to.
+   */
+  draw(weights: ArrayLike<number>, total?: number): number;
   shuffle<T>(items: readonly T[]): T[];
   /** Roughly normal, mean 0 and spread 1. */
   gauss(): number;
@@ -27,6 +30,13 @@ export function hash(text: string): number {
     h = Math.imul(h, 0x01000193);
   }
   return h >>> 0;
+}
+
+/** Left to right, so the same list always adds up to exactly the same number. */
+export function add(xs: ArrayLike<number>): number {
+  let total = 0;
+  for (let i = 0; i < xs.length; i++) total += xs[i]!;
+  return total;
 }
 
 export function makeRng(seed: number | string): Rng {
@@ -47,9 +57,7 @@ export function makeRng(seed: number | string): Rng {
     int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
     chance: (p) => next() < p,
     pick: (items) => items[Math.floor(next() * items.length)]!,
-    draw(weights) {
-      let total = 0;
-      for (let i = 0; i < weights.length; i++) total += weights[i]!;
+    draw(weights, total = add(weights)) {
       if (!(total > 0)) return -1;
       let r = next() * total;
       for (let i = 0; i < weights.length; i++) {

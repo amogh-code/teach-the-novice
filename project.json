@@ -1,34 +1,60 @@
 {
   "title": "Teach the Novice",
   "words": "Mind changing",
+  "play": "play.html",
   "what": [
     "Ira thinks 1/2 + 1/3 is 2/5, and you can see inside her head to find out why.",
     "Every bubble is an idea she might be using. Show her good examples and the wrong ones burst.",
     "It is for anyone who wants to understand a piece of maths by explaining it. There are eight pupils, from borrowing to calculus."
   ],
   "pictures": [
-    { "src": "https://amogh-code.github.io/teach-the-novice/shots/open.jpg", "say": "Her head, full of ideas" },
-    { "src": "https://amogh-code.github.io/teach-the-novice/shots/ask.jpg", "say": "Two ideas fit, so she asks" },
-    { "src": "https://amogh-code.github.io/teach-the-novice/shots/proof.jpg", "say": "A picture of what she missed" },
-    { "src": "https://amogh-code.github.io/teach-the-novice/shots/test.jpg", "say": "Test day" }
+    {
+      "src": "https://amogh-code.github.io/teach-the-novice/shots/open.jpg",
+      "say": "Her head, full of ideas"
+    },
+    {
+      "src": "https://amogh-code.github.io/teach-the-novice/shots/marked.jpg",
+      "say": "Draw your mark on her sum"
+    },
+    {
+      "src": "https://amogh-code.github.io/teach-the-novice/shots/proof.jpg",
+      "say": "A picture of what she missed"
+    },
+    {
+      "src": "https://amogh-code.github.io/teach-the-novice/shots/test.jpg",
+      "say": "Test day"
+    }
   ],
   "use": [
     "Touch a bubble to hear the idea and see what it would write.",
     "Pick an example and work it, one tap at a time.",
-    "Let her try one, then mark it.",
+    "Let her try one, then mark it. Draw the tick or cross right on her sum with a finger or the mouse, or use the number keys.",
     "Do that once a day until the test. Some of it fades every night."
   ],
   "built": [
     "Working a sum is a chain of small decisions. For each one, the engine generates the short rules a person could be using, merges the ones that always agree, and checks which are right. The wrong ideas are not a hand-written list.",
     "She gives each rule a chance. Your examples speak against the rules that don't fit, and that evidence fades overnight, so old ideas grow back.",
     "The hard part was showing thousands of rules at once. The page draws a few hundred complete ways of working from her beliefs, groups them by the answers they give, and turns each group into a bubble.",
-    "Her handwriting is drawn stroke by stroke, and it slows down when she is unsure."
+    "Her handwriting is drawn stroke by stroke, and it slows down when she is unsure.",
+    "Trying out every rule used to freeze a slow phone for four seconds. Now it is about three times faster and stops to let the page draw, and the other pupils get ready while you teach the first."
   ],
   "stack": [
-    { "name": "TypeScript", "why": "the whole engine and page, with no framework" },
-    { "name": "Canvas", "why": "her head and the bubbles pushing each other about" },
-    { "name": "SVG", "why": "the handwriting and the pictures that prove an answer wrong" },
-    { "name": "Vite and Vitest", "why": "building the page and testing the engine" }
+    {
+      "name": "TypeScript",
+      "why": "the whole engine and page, with no framework"
+    },
+    {
+      "name": "Canvas",
+      "why": "her head and the bubbles pushing each other about"
+    },
+    {
+      "name": "SVG",
+      "why": "the handwriting and the pictures that prove an answer wrong"
+    },
+    {
+      "name": "Vite and Vitest",
+      "why": "building the page and testing the engine"
+    }
   ],
   "research": [
     {
@@ -66,7 +92,8 @@
     "She is a model, not a child. Nobody has compared a week with her to a week with a real pupil.",
     "What she can notice about a column comes from the same 1985 report as the 78 mistakes, so matching them is not a prediction.",
     "How fast she forgets and how hard each example hits were set by hand.",
-    "She learns only from sums and choices. She can't understand an explanation in your own words."
+    "She learns only from sums and choices. She can't understand an explanation in your own words.",
+    "Tested in desktop Chrome at laptop, tablet and phone sizes, with a slowed-down processor. Not yet on a real phone or in Safari."
   ],
   "know": [
     "A wrong answer is often a rule, followed perfectly. Just the wrong rule.",

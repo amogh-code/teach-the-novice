@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How it works: Teach the Novice</title>
+    <meta
+      name="description"
+      content="How Ira makes her mistakes, what was checked against real children, and what this can’t tell you."
+    />
+    <meta name="author" content="Amogh Sai Krishnan" />
+    <meta name="theme-color" content="#faf7ec" />
+    <meta property="og:title" content="How it works: Teach the Novice" />
+    <meta property="og:image" content="https://amogh-code.github.io/teach-the-novice/card.png" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/how/how.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <nav><a href="./">Teach the Novice</a><a href="play.html">To the lesson</a></nav>
+        <h1>She makes her own mistakes</h1>
+        <p>Nobody typed in a list of them. She builds rules out of small pieces.</p>
+      </header>
+
+      <section class="chain">
+        <h2>A sum is five small questions</h2>
+        <p>At each one she could be following any of these many rules.</p>
+        <ol id="questions"></ol>
+        <p class="many"><b>324,139,032</b> ways to do one fraction sum. Most of them are wrong.</p>
+      </section>
+
+      <section class="build">
+        <div>
+          <h2>Build a wrong rule</h2>
+          <p>
+            Rules are made of pieces: something on the page, something to do with it. Tap the pieces
+            and see what she would write.
+          </p>
+        </div>
+        <div class="machine" id="machine">
+          <div class="reels"></div>
+          <svg id="made" role="img" aria-label=""></svg>
+          <p id="verdictline" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="week">
+        <div class="see">
+          <canvas
+            id="mind"
+            data-busy
+            role="img"
+            aria-label="The ideas in Ira’s head on the day you chose. Solid ones are right."
+          ></canvas>
+        </div>
+        <div>
+          <h2>A week in her head</h2>
+          <p>
+            An example speaks against every rule that doesn’t fit it. Overnight that fades, and old
+            ideas grow back. Drag through the week.
+          </p>
+          <label class="slide">
+            <output id="when"></output>
+            <input
+              id="time"
+              type="range"
+              min="0"
+              max="12"
+              step="1"
+              value="0"
+              aria-label="Time in the week"
+            />
+          </label>
+          <p class="solid"><b id="part"></b> of her head is right.</p>
+          <p class="small">A real run of the engine, with a careful teacher.</p>
+        </div>
+      </section>
+
+      <section class="matter">
+        <h2>What you show her matters</h2>
+        <div id="rows"></div>
+        <p class="small">
+          Average test score of <span id="pupils"></span> simulated pupils. Not real children.
+        </p>
+      </section>
+
+      <section class="line">
+        <div class="yes">
+          <h2>Checked against real numbers</h2>
+          <div class="grid" id="grid" role="img" aria-label="52 of 78 squares are filled"></div>
+          <p>
+            <b>52 of 78.</b> In 1985 Kurt VanLehn listed 78 mistakes found in the subtraction of
+            1,147 pupils. The engine can hold the same rule for 52. They cover 484 of the 541 times
+            a mistake was seen.
+          </p>
+          <p>
+            <b>One caution.</b> What she can notice about a column comes from the same report. So
+            she can make these mistakes. She did not predict them.
+          </p>
+        </div>
+        <div class="no">
+          <h2>Not checked, not proven</h2>
+          <ul>
+            <li>Whether teaching her helps you learn. Nobody has tested it.</li>
+            <li>Whether a week with her is like a week with a real pupil.</li>
+            <li>How fast she forgets, and how hard an example hits. Both were set by hand.</li>
+            <li>
+              How common each mistake is, outside borrowing and fractions. The mistakes come from
+              research. The amounts were set by hand.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="cannot">
+        <h2>What it can’t tell you</h2>
+        <ul>
+          <li>What a child you know is thinking.</li>
+          <li>Whether you are a good teacher.</li>
+          <li>Whether your own words would have worked. She only learns from sums and choices.</li>
+        </ul>
+      </section>
+
+      <section class="sources">
+        <h2>Where it comes from</h2>
+        <ul>
+          <li>
+            <a href="https://apps.dtic.mil/sti/pdfs/ADA169361.pdf">VanLehn, 1985</a>
+            The 78 mistakes, and the idea that pupils build rules from examples.
+          </li>
+          <li>
+            <a href="https://pubmed.ncbi.nlm.nih.gov/21635333/">Goodman and others, 2008</a>
+            Beliefs as short rules, each with a chance.
+          </li>
+          <li>
+            <a href="https://cocosci.dreamhosters.com/Liz/BonawitzWSLS.pdf"
+              >Bonawitz and others, 2014</a
+            >
+            Keep a rule until it fails, then try another.
+          </li>
+          <li>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4103412">Siegler and Pyke, 2013</a>
+            Which fraction sums go wrong, and how.
+          </li>
+          <li>
+            <a
+              href="https://carlsonschool.umn.edu/sites/carlsonschool.umn.edu/files/2024-06/Chen%20and%20Rao%202007.pdf"
+              >Chen and Rao, 2007</a
+            >
+            59% of 255 people added two percentages together.
+          </li>
+          <li>
+            <a href="https://files.eric.ed.gov/fulltext/EJ1059995.pdf">Booth and others, 2014</a>
+            Mistakes in algebra.
+          </li>
+          <li>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6336728">Kobayashi, 2019</a>
+            People who teach something tend to learn it better. That was teaching real people, not
+            this.
+          </li>
+        </ul>
+        <p class="small">There is no language model and no server. She runs on this page.</p>
+      </section>
+
+      <footer>
+        <h2>Now go and change one.</h2>
+        <a class="start" href="play.html" data-touch>Start</a>
+      </footer>
+    </main>
+    <script type="module" src="/src/how/how.ts"></script>
+    <script src="https://amogh-code.github.io/signature.js" defer></script>
+  </body>
+</html>

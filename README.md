@@ -2,11 +2,13 @@
 
 Ira thinks 1/2 + 1/3 is 2/5. You can see why, because you can see inside her head. Show her the right examples and change her mind before the test.
 
-**[Teach her](https://amogh-code.github.io/teach-the-novice/)**
+**[Start here](https://amogh-code.github.io/teach-the-novice/)**, go [straight to the lesson](https://amogh-code.github.io/teach-the-novice/play.html), or read [how it works](https://amogh-code.github.io/teach-the-novice/how.html).
 
 ![Ira's head, full of ideas about 1/2 + 1/3](public/shots/open.jpg)
 
 Eight pupils, eight subjects: borrowing, numbers below zero, fractions, what comes first, percentages, finding x, squaring brackets, and how steep a curve is. Everything runs in the browser. There is no language model and no server.
+
+On a phone you tap, swipe and draw your mark on her sum with a finger. On a laptop the number keys pick, Enter goes on, and the arrow keys walk through the ideas in her head.
 
 ## How she thinks
 
@@ -38,7 +40,12 @@ npm test         # answer keys, wording, a week of lessons, the 78 mistakes
 npm run build
 npx tsx tools/peek.ts fractions      # every rule in a subject, most likely first
 npx tsx tools/lessons.ts fractions   # what different kinds of teacher achieve
+npx tsx tools/start.ts               # makes the data behind the front page's pictures
 ```
+
+## Not tested
+
+Nobody has tested whether teaching her helps you learn, or compared a week with her to a week with a real pupil. The pages were tried in desktop Chrome at laptop, tablet and phone sizes, not yet on a real phone or in Safari.
 
 ## Sources
 

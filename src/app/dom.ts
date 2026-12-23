@@ -40,3 +40,8 @@ export const memory = {
     }
   },
 };
+
+/** A tap you can feel, on phones that can do it. */
+export const buzz = (ms: number) => {
+  if (matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(ms);
+};

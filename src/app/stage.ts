@@ -6,18 +6,22 @@ import type { Attempt } from '../engine/novice.ts';
 import { makeRng } from '../engine/rng.ts';
 import type { Working } from '../engine/run.ts';
 import { say } from '../engine/say.ts';
+import { prepare, ready } from '../engine/space.ts';
 import { subjectById } from '../subjects/index.ts';
-import { $, el, memory, wait } from './dom.ts';
+import { inTurns } from './breathe.ts';
+import { $, buzz, el, memory, wait } from './dom.ts';
 import { HeadView, type Mood, type Thought } from './head.ts';
 import { Paper, type Pen } from './ink/paper.ts';
 import { calm, PenView, still } from './ink/pen.ts';
+import { ring, sign } from './ink/red.ts';
 import { PUPILS, type Pupil } from './pupils.ts';
+import { RedPen } from './redpen.ts';
 import { compare } from './rivals.ts';
 import { VIEWS } from './views/index.ts';
 import type { View } from './views/view.ts';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-type Phase = 'pick' | 'teach' | 'ask' | 'try' | 'proof' | 'night' | 'exam';
+type Phase = 'open' | 'pick' | 'teach' | 'ask' | 'try' | 'proof' | 'night' | 'exam';
 
 /** Thrown to abandon a lesson that is no longer on screen. */
 class Left extends Error {}
@@ -31,6 +35,10 @@ export class Stage {
   private readonly exam = $('#exam');
   private readonly head = new HeadView($<HTMLCanvasElement>('#head'));
   private readonly pen = new PenView($<SVGSVGElement>('#sum'), { pad: 0.5, least: 4.2 });
+  private readonly red = new RedPen($('#page'), $<SVGSVGElement>('#yours'), () => {
+    this.speak('Is that a tick?', 'puzzled');
+    this.tray.querySelector('.marks')?.classList.add('look');
+  });
   private pupil!: Pupil;
   private lesson!: Lesson;
   private mind!: Head;
@@ -42,6 +50,10 @@ export class Stage {
   private run = 0;
   private visit = 0;
   onScore: (subject: string, score: number) => void = () => {};
+  /** After the test: another pupil, or the same one again. */
+  onNext: (subject: string) => void = () => {};
+  /** Someone is on the page and it's your move. */
+  onReady: () => void = () => {};
 
   constructor() {
     this.head.onTap = (id) => this.explain(id);
@@ -53,6 +65,7 @@ export class Stage {
       );
     };
     addEventListener('pointermove', watch, { passive: true });
+    addEventListener('keydown', (e) => this.key(e));
   }
 
   async start(id: string) {
@@ -68,8 +81,19 @@ export class Stage {
     this.head.hair = pupil.hair;
     this.head.clear();
     this.pen.clear();
+    this.red.clear();
+    $('#verdict').classList.remove('stamp');
+    this.week.replaceChildren();
     this.fill();
+    this.setPhase('open');
     this.speak('');
+    if (!ready(subject)) {
+      // Thousands of rules to try out. It takes a moment, and she keeps moving meanwhile.
+      this.speak('One second, I’m finding my book.', 'calm');
+      await prepare(subject, inTurns());
+      if (run !== this.run) return;
+      this.speak('');
+    }
     const again = this.visit++ ? `/${this.visit}` : '';
     this.lesson = new Lesson(subject, pupil.persona, pupil.seed + again);
     this.mind = new Head(this.lesson.novice.set);
@@ -94,6 +118,7 @@ export class Stage {
         this.explain(this.mind.acting(this.lesson.novice.mind).id, false);
     });
     this.offer(run);
+    this.onReady();
     let card = await this.picked(run);
     for (;;) {
       delete this.root.dataset.fresh;
@@ -120,6 +145,20 @@ export class Stage {
     if (!this.notions.some((n) => n.id === acting.id))
       this.notions.push({ ...acting, weight: 0.004 });
     this.relabel(this.question, acting.id);
+  }
+
+  /** On a laptop the number on a choice picks it, and Enter goes on. */
+  private key(e: KeyboardEvent) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    if (this.root.getBoundingClientRect().bottom < innerHeight * 0.5) return;
+    const box = this.exam.hidden ? this.tray : this.exam;
+    let to: HTMLButtonElement | null | undefined;
+    if (/^[1-9]$/.test(e.key) && this.exam.hidden) to = box.querySelectorAll('button')[+e.key - 1];
+    else if (e.key === 'Enter' && document.activeElement === document.body)
+      to = box.querySelector<HTMLButtonElement>('.go');
+    if (!to || to.disabled) return;
+    e.preventDefault();
+    to.click();
   }
 
   /** Same ideas, new question: shows what each of them would answer. */
@@ -245,11 +284,7 @@ export class Stage {
       return b;
     });
     this.fill(
-      el(
-        'p',
-        { class: 'cue' },
-        'Show her one'.replace('her', this.pupil.subject === 'fractions' ? 'her' : this.pupil.name),
-      ),
+      el('p', { class: 'cue' }, `Pick one to show ${this.pupil.name}`),
       el('div', { class: 'cards' }, ...cards),
     );
   }
@@ -323,6 +358,7 @@ export class Stage {
               if (b.disabled) return;
               // She has no way of knowing you're wrong, so for a moment she believes you.
               b.disabled = true;
+              buzz(30);
               this.lesson.slip(k, v);
               this.think();
               this.head.bump(0.5);
@@ -409,8 +445,14 @@ export class Stage {
 
   private async mark(run: number, attempt: Attempt) {
     this.speak('Is it right?', 'puzzled');
+    let drawn = false;
     const tick = await this.until<boolean>(run, (done) => {
+      this.red.listen((sign) => {
+        drawn = true;
+        done(sign === 'tick');
+      });
       this.fill(
+        el('p', { class: 'cue' }, 'Draw your mark on it, or tap'),
         el(
           'div',
           { class: 'marks' },
@@ -430,8 +472,11 @@ export class Stage {
       );
     });
     this.fill();
+    this.red.stop();
+    buzz(tick ? 12 : 24);
     this.lesson.mark(attempt, tick);
-    this.verdict(tick);
+    // If you drew it yourself, that is the mark that stays.
+    if (!drawn) this.verdict(tick);
     this.think();
     const good = tick === attempt.correct;
     this.speak(tick ? 'Yes!' : 'Oh.', tick ? 'happy' : 'oh');
@@ -474,6 +519,7 @@ export class Stage {
     this.think();
     await this.pause(run, 1250);
     $('#verdict').classList.remove('stamp');
+    this.red.clear();
     this.head.mood = 'calm';
   }
 
@@ -527,12 +573,12 @@ export class Stage {
       { class: 'after' },
       el(
         'button',
-        { class: 'chip go', 'data-touch': true, click: () => this.jump(next.subject) },
+        { class: 'chip go', 'data-touch': true, click: () => this.onNext(next.subject) },
         `Teach ${next.name}`,
       ),
       el(
         'button',
-        { class: 'chip', 'data-touch': true, click: () => this.jump(pupil.subject) },
+        { class: 'chip', 'data-touch': true, click: () => this.onNext(pupil.subject) },
         'Try again',
       ),
     );
@@ -551,14 +597,14 @@ export class Stage {
       total.textContent = String(sum);
       await this.pause(run, calm() ? 60 : 230);
     }
-    total.replaceChildren(el('b', {}, String(score)), el('span', {}, 'of 10'));
+    total.replaceChildren(el('b', {}, String(score)), el('span', {}, ' of 10'));
     total.classList.add('done');
     ring(total);
     this.onScore(subject.id, score);
     const best = Number(memory.get(subject.id) ?? -1);
     if (score > best) memory.set(subject.id, String(score));
     await this.pause(run, 500);
-    const others = await compare(subject, pupil.persona, () => run !== this.run);
+    const others = await compare(subject, pupil.persona, inTurns(), () => run !== this.run);
     this.alive(run);
     const line = (name: string, n: number, mine = false) => {
       const dots = Array.from({ length: 10 }, (_, i) =>
@@ -578,9 +624,18 @@ export class Stage {
     );
   }
 
-  private jump(id: string) {
-    void this.start(id);
+  /** Brings the lesson back into view. */
+  show() {
     this.root.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
+  }
+
+  /** Something broke. Says so, and offers a way on. */
+  trouble(again: () => void) {
+    this.run++;
+    this.exam.hidden = true;
+    this.setPhase('open');
+    this.speak('I lost my place.', 'puzzled');
+    this.fill(el('button', { class: 'chip go', 'data-touch': true, click: again }, 'Start again'));
   }
 
   // -------------------------------------------------------------- plumbing
@@ -598,36 +653,4 @@ export class Stage {
     this.alive(run);
     return v;
   }
-}
-
-const NS = 'http://www.w3.org/2000/svg';
-/** A tick or a cross in red pen. */
-export function sign(char: '✓' | '✗'): SVGSVGElement {
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '-.1 -.2 1.3 1.35');
-  svg.setAttribute('aria-hidden', 'true');
-  const paper = new Paper('yours', { lean: 0, shake: 0.01 });
-  paper.write(char, 0, 0);
-  for (const m of paper.marks) {
-    const p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', m.d);
-    p.setAttribute('class', 'ink yours stroke');
-    p.setAttribute('pathLength', '1');
-    p.setAttribute('stroke-width', '.13');
-    svg.append(p);
-  }
-  return svg;
-}
-
-/** Rings something in red pen. */
-export function ring(target: HTMLElement) {
-  target.querySelector('.ring')?.remove();
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'ring');
-  svg.setAttribute('viewBox', '0 0 100 100');
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML =
-    '<path pathLength="1" vector-effect="non-scaling-stroke" d="M22 14C60 -4 99 14 98 50C97 88 60 101 36 97C8 92 -3 66 3 42C10 14 48 2 82 12"/>';
-  target.append(svg);
 }

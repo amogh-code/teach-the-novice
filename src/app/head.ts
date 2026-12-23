@@ -56,6 +56,13 @@ export class HeadView {
   private gaze = { x: 0, y: 0.2, tx: 0, ty: 0.2 };
   private held: { b: Bubble; x: number; y: number; moved: number } | undefined;
   private nod = { x: 0, v: 0 };
+  /** Everything that never moves, drawn once: her shoulders and skull, and the hair in front. */
+  private still: { key: string; back: HTMLCanvasElement; front: HTMLCanvasElement } | undefined;
+  /** When something last happened. After a quiet while she is drawn every other frame. */
+  private stirred = 0;
+  private odd = false;
+  /** Where the keyboard is standing. */
+  private at_: string | undefined;
   mood: Mood = 'calm';
   hair: Hair = 'plaits';
   onTap: (id: string) => void = () => {};
@@ -71,6 +78,11 @@ export class HeadView {
     canvas.addEventListener('pointermove', (e) => this.move(e));
     for (const t of ['pointerup', 'pointercancel'] as const)
       canvas.addEventListener(t, (e) => this.up(e));
+    canvas.addEventListener('keydown', (e) => this.key(e));
+    canvas.addEventListener('blur', () => {
+      this.at_ = undefined;
+      this.wake();
+    });
     this.resize();
   }
 
@@ -79,8 +91,8 @@ export class HeadView {
     if (!width) return;
     const old = this.R;
     this.S = width;
-    this.R = width * 0.395;
-    this.dpr = Math.min(2.5, devicePixelRatio || 1);
+    this.R = width * 0.384;
+    this.dpr = Math.min(2, devicePixelRatio || 1);
     this.canvas.width = Math.round(width * this.dpr);
     this.canvas.height = Math.round(width * 1.06 * this.dpr);
     for (const b of this.bubbles.values()) {
@@ -155,6 +167,14 @@ export class HeadView {
     this.wake();
   }
 
+  /** Presses one idea, as a finger would. */
+  press(id: string) {
+    const b = this.bubbles.get(id);
+    if (b) b.vs += 8;
+    this.at_ = id;
+    this.wake();
+  }
+
   look(x: number, y: number) {
     this.gaze.tx = Math.max(-1, Math.min(1, x));
     this.gaze.ty = Math.max(-1, Math.min(1, y));
@@ -202,7 +222,35 @@ export class HeadView {
     if (held.moved < 14) this.onTap(held.b.id);
   }
 
+  /** Arrow keys walk from idea to idea. Whatever you stop at, she says. */
+  private key(e: KeyboardEvent) {
+    const way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[
+      e.key
+    ];
+    const list = [...this.bubbles.values()].filter((b) => !b.gone);
+    const here = this.bubbles.get(this.at_ ?? '');
+    if (!list.length || (!way && e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    let to = here ?? list.reduce((a, b) => (b.r > a.r ? b : a));
+    if (here && way) {
+      const cost = (b: Bubble) => {
+        const [dx, dy] = [b.x - here.x, b.y - here.y];
+        const along = dx * way[0]! + dy * way[1]!;
+        return along <= 2 ? Infinity : along + 2 * Math.abs(dx * way[1]! - dy * way[0]!);
+      };
+      const next = list.filter((b) => b !== here).sort((a, b) => cost(a) - cost(b))[0];
+      if (!next || cost(next) === Infinity) return;
+      to = next;
+    }
+    this.at_ = to.id;
+    to.vs += 5;
+    this.onTap(to.id);
+    this.wake();
+  }
+
   private wake() {
+    this.stirred = performance.now();
     if (this.frame || !this.visible) return;
     this.last = performance.now();
     this.frame = requestAnimationFrame((t) => this.tick(t));
@@ -213,7 +261,9 @@ export class HeadView {
     this.last = now;
     this.step(dt / 2);
     this.step(dt / 2);
-    this.draw();
+    // Nothing but a slow drift is left after a few seconds, and half the frames show that as well.
+    this.odd = !this.odd;
+    if (this.odd || now - this.stirred < 5000) this.draw();
     // With reduced motion nothing drifts, so there is nothing to draw until something changes.
     const rest = calm() && !this.held;
     this.frame = this.visible && !rest ? requestAnimationFrame((t) => this.tick(t)) : 0;
@@ -293,34 +343,52 @@ export class HeadView {
     if (this.blink < -0.13) this.blink = 1.8 + Math.random() * 3.5;
   }
 
+  private layers() {
+    const { S, R, dpr, hair } = this;
+    const key = `${S}/${dpr}/${hair}`;
+    if (this.still?.key === key) return this.still;
+    const layer = (paint: (c: CanvasRenderingContext2D) => void) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(S * dpr);
+      canvas.height = Math.round(S * 1.06 * dpr);
+      const c = canvas.getContext('2d')!;
+      c.setTransform(dpr, 0, 0, dpr, (S / 2) * dpr, S * 0.5 * dpr);
+      c.lineCap = c.lineJoin = 'round';
+      c.strokeStyle = c.fillStyle = INK;
+      paint(c);
+      return canvas;
+    };
+    const back = layer((c) => {
+      this.body(c);
+      HAIR_BACK[hair]?.(c, R);
+      c.beginPath();
+      skull(c, R);
+      c.fillStyle = '#fffdf6';
+      c.fill();
+      c.lineWidth = R * 0.028;
+      c.strokeStyle = INK;
+      c.stroke();
+      // A glint, so it reads as glass.
+      c.lineWidth = R * 0.03;
+      c.globalAlpha = 0.28;
+      c.beginPath();
+      c.arc(0, -R * 0.16, R * 0.865, Math.PI * 1.08, Math.PI * 1.27);
+      c.stroke();
+    });
+    const front = layer((c) => HAIR_FRONT[hair]?.(c, R));
+    return (this.still = { key, back, front });
+  }
+
   private draw() {
     const { ctx: c, S, R, dpr } = this;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.clearRect(0, 0, S, S * 1.06);
-    c.translate(S / 2, S * 0.5 + this.nod.x * R * 0.06);
+    const { back, front } = this.layers();
+    const nod = this.nod.x * R * 0.06;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+    c.drawImage(back, 0, nod * dpr);
+    c.setTransform(dpr, 0, 0, dpr, (S / 2) * dpr, (S * 0.5 + nod) * dpr);
     c.lineCap = c.lineJoin = 'round';
-    c.strokeStyle = INK;
-    c.fillStyle = INK;
-    this.body();
-    HAIR_BACK[this.hair]?.(c, R);
-    // Skull
-    c.beginPath();
-    skull(c, R);
-    c.fillStyle = '#fffdf6';
-    c.fill();
     this.face();
-    c.lineWidth = R * 0.028;
-    c.strokeStyle = INK;
-    c.beginPath();
-    skull(c, R);
-    c.stroke();
-    // A glint, so it reads as glass.
-    c.lineWidth = R * 0.03;
-    c.globalAlpha = 0.28;
-    c.beginPath();
-    c.arc(0, -R * 0.16, R * 0.865, Math.PI * 1.08, Math.PI * 1.27);
-    c.stroke();
-    c.globalAlpha = 1;
     const list = [...this.bubbles.values()].sort((a, b) => a.r - b.r);
     for (const b of list) this.bubble(b);
     for (const s of this.bursts) {
@@ -336,7 +404,16 @@ export class HeadView {
       }
       c.globalAlpha = 1;
     }
-    HAIR_FRONT[this.hair]?.(c, R);
+    const here = this.bubbles.get(this.at_ ?? '');
+    if (here) {
+      c.beginPath();
+      c.arc(here.x, here.y, here.r + 5, 0, Math.PI * 2);
+      c.strokeStyle = '#c3122f';
+      c.lineWidth = 3.5;
+      c.stroke();
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.drawImage(front, 0, nod * dpr);
   }
 
   private bubble(b: Bubble) {
@@ -422,8 +499,8 @@ export class HeadView {
   }
 
   /** School collar and tie. */
-  private body() {
-    const { ctx: c, R } = this;
+  private body(c: CanvasRenderingContext2D) {
+    const { R } = this;
     c.lineWidth = R * 0.026;
     c.beginPath();
     c.moveTo(-R * 0.92, R * 1.4);
@@ -572,7 +649,7 @@ const HAIR_BACK: Partial<Record<Hair, Draw>> = {
   bun(c, R) {
     c.fillStyle = INK;
     c.beginPath();
-    c.arc(0, -R * 1.12, R * 0.25, 0, Math.PI * 2);
+    c.arc(0, -R * 1.05, R * 0.225, 0, Math.PI * 2);
     c.fill();
   },
   patka(c, R) {
