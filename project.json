@@ -1,6 +1,9 @@
 {
   "title": "Teach the Novice",
   "words": "Mind changing",
+  "line": "Look inside Ira’s head, find out why she gets fractions wrong, and change her mind.",
+  "section": "learn",
+  "wow": 2,
   "play": "play.html",
   "what": [
     "Ira thinks 1/2 + 1/3 is 2/5, and you can see inside her head to find out why.",
