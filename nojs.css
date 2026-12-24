@@ -1,0 +1,4 @@
+/* Without JavaScript there is nothing to draw with, so the drawings and their buttons step aside. */
+.ira, .guess, .do, .paper, .orkey,
+.shut, .buttons, .two figure, .two .slide,
+.five .hand, #questions, #rerun, .build, .week, .wall, .one, .books { display: none !important; }

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The lesson: Teach the Novice</title>
+    <meta
+      name="description"
+      content="Look inside a pupil’s head, show the right examples, and change their mind before the test."
+    />
+    <meta name="theme-color" content="#faf7ec" />
+    <meta property="og:title" content="Teach the Novice" />
+    <meta
+      property="og:description"
+      content="Look inside a pupil’s head and change their mind before the test."
+    />
+    <meta property="og:image" content="https://amogh-code.github.io/teach-the-novice/card.png" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script>
+      // If the lesson never arrives, say so and offer another go.
+      addEventListener(
+        'error',
+        (e) => {
+          if (e.target instanceof HTMLScriptElement && e.target.type === 'module') window.lost?.();
+        },
+        true,
+      );
+      window.lost = () => {
+        document.querySelector('#says').textContent = 'My book didn’t load.';
+        document.querySelector('#tray').innerHTML =
+          '<button class="chip go" type="button" onclick="location.reload()">Try again</button>';
+      };
+    </script>
+    <script type="module" crossorigin src="./assets/play-CxHDOALQ.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/number-DRp-5wr4.js">
+    <link rel="modulepreload" crossorigin href="./assets/fractions-BFAtuxi0.js">
+    <link rel="modulepreload" crossorigin href="./assets/red-iW_VNDph.js">
+    <link rel="modulepreload" crossorigin href="./assets/pupils-DdkAIbMG.js">
+    <link rel="modulepreload" crossorigin href="./assets/head-DTTnkJEQ.js">
+    <link rel="stylesheet" crossorigin href="./assets/play-DU7DXizR.css">
+  </head>
+  <body>
+    <main>
+      <section id="stage" data-phase="open" data-fresh aria-label="The lesson">
+        <h1 id="headline">Change her mind.</h1>
+        <ol id="week" aria-label="Days until the test"></ol>
+        <div id="page">
+          <svg id="sum" role="img" aria-label=""></svg>
+          <svg id="verdict" viewBox="0 0 1.2 1.2" aria-hidden="true"></svg>
+          <svg id="yours" aria-hidden="true"></svg>
+        </div>
+        <div id="pupil">
+          <canvas
+            id="head"
+            data-busy
+            tabindex="0"
+            role="application"
+            aria-label="Her head, full of ideas. Use the arrow keys to go from one to the next and hear it."
+          ></canvas>
+          <p class="key" aria-hidden="true">
+            <span><i></i>wrong</span><span><i class="on"></i>right</span><span><b>?</b>stuck</span>
+          </p>
+          <p id="says" aria-live="polite">One second, I’m finding my book.</p>
+        </div>
+        <div id="tray">
+          <noscript><p class="cue">The lesson needs JavaScript. Please switch it on.</p></noscript>
+        </div>
+        <div id="night" aria-hidden="true"><i></i></div>
+        <div id="exam" hidden></div>
+      </section>
+
+      <section id="shelf" aria-labelledby="shelf-h">
+        <h2 id="shelf-h">Eight minds to change</h2>
+        <div id="books"></div>
+      </section>
+
+      <section id="end">
+        <now-you-know>
+          <p>A wrong answer is often a rule, followed perfectly. Just the wrong rule.</p>
+          <p>
+            Her old idea was never deleted. It got outnumbered, and it grew back a little every
+            night.
+          </p>
+          <p>Want to learn something? Teach it to someone who doesn’t get it.</p>
+        </now-you-know>
+        <nav class="onward" aria-label="More about her">
+          <a href="./">Home</a>
+          <a href="product.html">What’s in it</a>
+          <a href="about.html">What it can’t do</a>
+          <a href="made.html">How she thinks</a>
+        </nav>
+      </section>
+    </main>
+    <script src="https://amogh-code.github.io/signature.js" defer></script>
+  </body>
+</html>

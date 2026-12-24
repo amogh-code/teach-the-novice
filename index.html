@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      // Old links point at a pupil. Send them straight to the lesson.
+      if (location.search || location.hash)
+        location.replace('play.html' + location.search + location.hash);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Teach the Novice: learn maths by teaching it</title>
+    <meta
+      name="description"
+      content="Learn maths by teaching it. Ira gets her sums wrong for a reason, and you can see the reason inside her head."
+    />
+    <meta name="author" content="Amogh Sai Krishnan" />
+    <meta name="theme-color" content="#54371d" />
+    <meta property="og:title" content="Teach the Novice" />
+    <meta
+      property="og:description"
+      content="Learn maths by teaching it. Look inside a pupil’s head and change her mind before the test."
+    />
+    <meta property="og:url" content="https://amogh-code.github.io/teach-the-novice/" />
+    <meta property="og:image" content="https://amogh-code.github.io/teach-the-novice/card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <noscript><link rel="stylesheet" href="./nojs.css" /></noscript>
+    <script type="module" crossorigin src="./assets/index-BWTP8rXS.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/number-DRp-5wr4.js">
+    <link rel="modulepreload" crossorigin href="./assets/site-CVCjU2c1.js">
+    <link rel="modulepreload" crossorigin href="./assets/head-DTTnkJEQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/sums-B-VeYtch.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DKT2bYiO.css">
+  </head>
+  <body class="home">
+    <nav class="tabs" aria-label="Pages"><a class="tab h4" href="./" aria-current="page">Home</a><a class="tab p7" href="product.html">Product</a><a class="tab a5" href="about.html">About</a><a class="tab h13" href="made.html">How it’s made</a><a class="tab go" href="play.html" data-start>Start</a></nav>
+    <div class="book">
+      <header class="cover kraft">
+        <a class="skip" id="skip" href="play.html">Skip</a>
+        <div class="front">
+          <div class="sticker">
+            <h1>Teach the Novice</h1>
+            <p class="line">Learn maths by teaching it to Ira, who gets it wrong for a reason.</p>
+            <dl>
+              <div>
+                <dt>Pupil</dt>
+                <dd>Ira, then 7 more</dd>
+              </div>
+              <div>
+                <dt>Time</dt>
+                <dd>5 minutes each</dd>
+              </div>
+              <div>
+                <dt>Cost</dt>
+                <dd>free, no sign-up</dd>
+              </div>
+            </dl>
+          </div>
+          <p class="begin">
+            <a class="start" id="start" href="play.html" data-start data-touch>Start</a>
+            <span class="orkey">or press <kbd>Enter</kbd></span>
+          </p>
+        </div>
+        <div class="ira">
+          <canvas
+            id="ira"
+            data-busy
+            tabindex="0"
+            role="application"
+            aria-label="Ira’s head, full of ideas. Use the arrow keys to go from one to the next."
+          ></canvas>
+          <div class="slip">
+            <svg
+              id="hersum"
+              role="img"
+              aria-label="Ira has written: a half plus a third is two fifths"
+            ></svg>
+            <p id="hersay" aria-live="polite">Touch an idea</p>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="who squared">
+          <div class="tell">
+            <h2>What is a novice?</h2>
+            <p>Someone just starting out.</p>
+            <p>Ira isn’t careless. She has a rule and follows it perfectly. It’s the wrong rule.</p>
+          </div>
+          <div class="guess" id="guess">
+            <svg class="known" role="img" aria-label="A half plus a third is two fifths"></svg>
+            <h3>That was Ira. What will she make of this one?</h3>
+            <svg class="asked" role="img" aria-label="A half plus a quarter"></svg>
+            <div class="picks"></div>
+            <div class="told" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="do label">
+          <h2>What you do</h2>
+          <ol class="rail" tabindex="-1">
+            <li>
+              <div class="scene" id="s1">
+                <canvas aria-hidden="true"></canvas>
+                <p></p>
+              </div>
+              <h3>Look inside her head</h3>
+            </li>
+            <li>
+              <div class="scene" id="s2">
+                <svg aria-hidden="true"></svg>
+                <p class="taps"></p>
+              </div>
+              <h3>Show her how, in red</h3>
+            </li>
+            <li>
+              <div class="scene" id="s3">
+                <canvas aria-hidden="true"></canvas>
+                <ol class="days" aria-hidden="true"></ol>
+                <div class="dusk" aria-hidden="true"><i></i></div>
+              </div>
+              <h3>Come back before she forgets</h3>
+            </li>
+          </ol>
+        </section>
+
+        <section class="more blue" aria-label="The other pages">
+          <a href="product.html" style="--tab: #f2b6c0">
+            <img
+              src="./pics/to-product.webp"
+              width="900"
+              height="675"
+              loading="lazy"
+              alt="Ira with her hair lifted off like a lid"
+            />
+            <h3>See what’s in it</h3>
+          </a>
+          <a href="about.html" style="--tab: #b8cdf2">
+            <img
+              src="./pics/to-about.webp"
+              width="900"
+              height="675"
+              loading="lazy"
+              alt="Two Iras side by side, one with her head shut and one with it open"
+            />
+            <h3>Why we made her</h3>
+          </a>
+          <a href="made.html" style="--tab: #f3df92">
+            <img
+              src="./pics/to-made.webp"
+              width="900"
+              height="675"
+              loading="lazy"
+              alt="Hundreds of dots sorted into bubbles by the answer they give"
+            />
+            <h3>How she thinks</h3>
+          </a>
+        </section>
+      </main>
+
+      <footer class="last kraft">
+        <h2>She still thinks it’s two fifths.</h2>
+        <a class="start" href="play.html" data-start data-touch>Start</a>
+      </footer>
+    </div>
+    <a class="start thumb" href="play.html" data-start data-touch>Start</a><div class="turn" aria-hidden="true"></div>
+    <script src="https://amogh-code.github.io/signature.js" defer></script>
+  </body>
+</html>
