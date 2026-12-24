@@ -1,0 +1,192 @@
+@import './site.css';
+
+/* ------------------------------------------------------------ the same girl, twice */
+
+.two {
+  display: grid;
+  grid-template:
+    'top told seen' 1fr 'slide told seen' auto 'note told seen' auto / minmax(0, 1fr) minmax(
+      0,
+      0.92fr
+    )
+    minmax(0, 0.92fr);
+  align-items: center;
+  gap: 10px clamp(16px, 2.4vw, 44px);
+}
+.two h1 {
+  font-size: clamp(2.7rem, min(5.7vw, 12svh), 6.6rem);
+}
+.top {
+  grid-area: top;
+  display: grid;
+  gap: 1.4em;
+}
+.told {
+  grid-area: told;
+}
+.seen {
+  grid-area: seen;
+}
+.two .slide {
+  grid-area: slide;
+}
+.note {
+  grid-area: note;
+  max-width: 24em;
+}
+.two figure {
+  margin: 0;
+}
+.face {
+  position: relative;
+  width: min(100%, 62svh);
+  margin-inline: auto;
+}
+.face canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.19;
+  touch-action: pan-y;
+}
+.bubble {
+  position: absolute;
+  right: 0;
+  top: 58%;
+  padding: 7px 16px 3px;
+  background: var(--label);
+  border: 2.5px solid var(--ink);
+  border-radius: 24px 24px 24px 4px;
+  color: var(--ink);
+  font: 700 clamp(1rem, 1.35vw, 1.35rem) / 1.2 var(--hand);
+}
+.bubble:empty {
+  display: none;
+}
+figcaption {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-height: 7.4rem;
+  padding-top: 14px;
+  text-align: center;
+}
+figcaption b {
+  color: var(--red);
+  font: 700 clamp(1.3rem, 1.9vw, 1.95rem) / 1.3 var(--hand);
+}
+.mark {
+  font: 650 1.1rem/1 var(--print);
+}
+.mark i {
+  position: relative;
+  display: inline-block;
+  margin-right: 0.24em;
+  color: var(--red);
+  font: 750 clamp(2.5rem, 3.8vw, 3.8rem) / 1 var(--print);
+}
+
+/* ------------------------------------------------------------ why */
+
+.why {
+  display: grid;
+  gap: 0.24em;
+  padding-block: clamp(90px, 13vw, 200px);
+}
+.big {
+  max-width: 11em;
+  font: 750 clamp(2.7rem, min(7.4vw, 14svh), 7.6rem) / 0.95 var(--print);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.why {
+  color: #b9cdf0;
+}
+.big + .big {
+  color: #fff;
+}
+
+/* ------------------------------------------------------------ zeros */
+
+.zeros ol {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px clamp(20px, 3vw, 56px);
+  margin: clamp(36px, 5vw, 80px) 0 clamp(20px, 3vw, 50px);
+  padding: 0;
+  list-style: none;
+}
+.nil {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 24px 14px;
+  padding: 0 0.12em;
+  color: var(--ink);
+  font: 700 clamp(6.6rem, 13vw, 13rem) / 1 var(--hand);
+}
+.nil span {
+  display: block;
+  translate: 0 0.07em;
+}
+.nil .ring {
+  inset: 0 -0.1em;
+  width: calc(100% + 0.2em);
+  height: 100%;
+}
+.zeros h3 {
+  max-width: 11em;
+  font-size: clamp(1.25rem, 1.75vw, 1.8rem);
+  text-wrap: balance;
+}
+
+@media (max-width: 1120px) {
+  .zeros ol {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .two {
+    grid-template:
+      'top top' auto 'told seen' auto 'slide slide' auto 'note note' auto / minmax(0, 1fr)
+      minmax(0, 1fr);
+    align-content: space-between;
+    gap: 14px 10px;
+  }
+  .two h1 {
+    font-size: clamp(2.7rem, min(14vw, 9svh), 6.4rem);
+  }
+  .top {
+    gap: 0.7em;
+  }
+  .face {
+    width: min(100%, 38svh);
+  }
+  .bubble {
+    top: 64%;
+    padding: 5px 11px 1px;
+    font-size: 0.98rem;
+  }
+  figcaption {
+    min-height: 5.6rem;
+  }
+  .mark i {
+    display: block;
+    margin: 0 auto 6px;
+    width: max-content;
+  }
+  .nil {
+    font-size: clamp(5.4rem, 27vw, 13rem);
+  }
+}
+/* On a short phone the days go above the heads, clear of the thumb and the credit. */
+@media (max-width: 900px) and (max-height: 700px) {
+  .two {
+    grid-template:
+      'top top' auto 'slide slide' auto 'told seen' auto 'note note' auto / minmax(0, 1fr)
+      minmax(0, 1fr);
+    gap: 6px 10px;
+    padding-top: 18px;
+  }
+  .face {
+    width: min(100%, 31svh);
+  }
+}

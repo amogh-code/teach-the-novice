@@ -27,9 +27,10 @@ function look(l: Lesson, head: Head, problem: FractionSum) {
         right: n.right,
         acting: n.id === acting,
         a: a ? [a.n, a.d] : null,
-        say: words
-          .map((w, i) => (i ? `Then ${w}.` : `${w[0]!.toUpperCase()}${w.slice(1)}.`))
-          .join(' '),
+        say:
+          words
+            .map((w, i) => (i ? `Then ${w}.` : `${w[0]!.toUpperCase()}${w.slice(1)}.`))
+            .join(' ') + (a ? '' : ' Then I get stuck.'),
       };
     });
 }
@@ -73,10 +74,28 @@ const guess = head!.works(acting.rules, QUARTER).answer;
 const red = solveRight(last.novice.set, QUARTER).steps.map(({ hole, value }) => ({ hole, value }));
 console.log('guess', guess, red);
 
+// The same week with a teacher who shows the same kind of sum every day and never looks inside.
+const unlooked: typeof heads = {};
+week('same', ira.seed, (when, l) => {
+  unlooked[when] = look(l, head!, OPEN);
+});
+
 const share = (h: ReturnType<typeof look>) =>
   h.filter((n) => n.right).reduce((s, n) => s + n.weight, 0);
 for (const [when, h] of Object.entries(heads))
   console.log(
+    when.padEnd(8),
+    'right',
+    share(h).toFixed(2),
+    h
+      .slice(0, 5)
+      .map((n) => `${n.a?.join('/')}:${n.weight}`)
+      .join(' '),
+  );
+
+for (const [when, h] of Object.entries(unlooked))
+  console.log(
+    'same',
     when.padEnd(8),
     'right',
     share(h).toFixed(2),
@@ -112,6 +131,7 @@ writeFileSync(
   new URL('../data/ira.json', import.meta.url),
   JSON.stringify({
     heads,
+    unlooked,
     guess,
     red,
     test,

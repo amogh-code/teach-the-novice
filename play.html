@@ -50,6 +50,9 @@
             role="application"
             aria-label="Her head, full of ideas. Use the arrow keys to go from one to the next and hear it."
           ></canvas>
+          <p class="key" aria-hidden="true">
+            <span><i></i>wrong</span><span><i class="on"></i>right</span><span><b>?</b>stuck</span>
+          </p>
           <p id="says" aria-live="polite">One second, I’m finding my book.</p>
         </div>
         <div id="tray">
@@ -64,12 +67,6 @@
         <div id="books"></div>
       </section>
 
-      <section id="wall" aria-labelledby="wall-h">
-        <h2 id="wall-h"><b>78</b> mistakes real children made</h2>
-        <p id="wall-say" aria-live="polite">Touch one.</p>
-        <div id="sums"></div>
-      </section>
-
       <section id="end">
         <now-you-know>
           <p>A wrong answer is often a rule, followed perfectly. Just the wrong rule.</p>
@@ -79,7 +76,12 @@
           </p>
           <p>Want to learn something? Teach it to someone who doesn’t get it.</p>
         </now-you-know>
-        <a class="onward" href="how.html">How it works, and what it can’t tell you</a>
+        <nav class="onward" aria-label="More about her">
+          <a href="./">Home</a>
+          <a href="product.html">What’s in it</a>
+          <a href="about.html">What it can’t do</a>
+          <a href="made.html">How she thinks</a>
+        </nav>
       </section>
     </main>
     <script type="module" src="/src/app/main.ts"></script>

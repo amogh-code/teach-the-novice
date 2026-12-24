@@ -54,10 +54,13 @@ export class HeadView {
   private visible = true;
   private blink = 2;
   private gaze = { x: 0, y: 0.2, tx: 0, ty: 0.2 };
+  private gripped: { y: number; from: number; moved: number; to?: number } | undefined;
   private held: { b: Bubble; x: number; y: number; moved: number } | undefined;
   private nod = { x: 0, v: 0 };
   /** Everything that never moves, drawn once: her shoulders and skull, and the hair in front. */
-  private still: { key: string; back: HTMLCanvasElement; front: HTMLCanvasElement } | undefined;
+  private still:
+    | { key: string; back: HTMLCanvasElement; front: HTMLCanvasElement; lid: HTMLCanvasElement }
+    | undefined;
   /** When something last happened. After a quiet while she is drawn every other frame. */
   private stirred = 0;
   private odd = false;
@@ -66,9 +69,29 @@ export class HeadView {
   mood: Mood = 'calm';
   hair: Hair = 'plaits';
   onTap: (id: string) => void = () => {};
+  /** How far her hair is lifted off, 0 to 1. */
+  private readonly lift = { x: 0, v: 0, to: 0 };
+  /** Someone took the lid off, or put it back. */
+  onLid: (open: boolean) => void = () => {};
+  private readonly frameOf: { r: number; h: number; y: number };
 
-  constructor(readonly canvas: HTMLCanvasElement) {
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    /** With a lid, her head is shut like anybody else's until you lift her hair. */
+    private readonly opts: { lid?: boolean } = {},
+  ) {
+    this.frameOf = opts.lid ? { r: 0.3, h: 1.19, y: 0.77 } : { r: 0.384, h: 1.06, y: 0.5 };
     this.ctx = canvas.getContext('2d')!;
+    // A finger on the lid lifts it. A finger anywhere else scrolls the page as usual.
+    if (opts.lid)
+      canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          const t = e.changedTouches[0]!;
+          if (this.onHair(this.at(t))) e.preventDefault();
+        },
+        { passive: false },
+      );
     new ResizeObserver(() => this.resize()).observe(canvas);
     new IntersectionObserver((e) => {
       this.visible = e.some((x) => x.isIntersecting);
@@ -91,10 +114,10 @@ export class HeadView {
     if (!width) return;
     const old = this.R;
     this.S = width;
-    this.R = width * 0.384;
+    this.R = width * this.frameOf.r;
     this.dpr = Math.min(2, devicePixelRatio || 1);
     this.canvas.width = Math.round(width * this.dpr);
-    this.canvas.height = Math.round(width * 1.06 * this.dpr);
+    this.canvas.height = Math.round(width * this.frameOf.h * this.dpr);
     for (const b of this.bubbles.values()) {
       const k = this.R / old;
       b.x *= k;
@@ -180,9 +203,29 @@ export class HeadView {
     this.gaze.ty = Math.max(-1, Math.min(1, y));
   }
 
-  private at(e: PointerEvent) {
+  get open(): boolean {
+    return !this.opts.lid || this.lift.to > 0.5;
+  }
+  /** Takes the lid off, or puts it back. */
+  setLid(open: boolean) {
+    if (open === this.lift.to > 0.5) return;
+    this.lift.to = open ? 1 : 0;
+    if (calm()) this.lift.x = this.lift.to;
+    this.onLid(open);
+    this.wake();
+  }
+  private onHair(p: { x: number; y: number }): boolean {
+    if (!this.opts.lid) return false;
+    const y = p.y + this.lift.x * LIFT * this.R;
+    return Math.abs(p.x) < this.R * 1.05 && y > -this.R * 1.1 && y < this.R * 0.5;
+  }
+
+  private at(e: { clientX: number; clientY: number }) {
     const box = this.canvas.getBoundingClientRect();
-    return { x: e.clientX - box.left - this.S / 2, y: e.clientY - box.top - this.S * 0.5 };
+    return {
+      x: e.clientX - box.left - this.S / 2,
+      y: e.clientY - box.top - this.S * this.frameOf.y,
+    };
   }
   private hit(p: { x: number; y: number }): Bubble | undefined {
     let best: Bubble | undefined;
@@ -195,6 +238,13 @@ export class HeadView {
   }
   private down(e: PointerEvent) {
     const p = this.at(e);
+    if (this.onHair(p)) {
+      e.preventDefault();
+      this.canvas.setPointerCapture(e.pointerId);
+      this.gripped = { y: p.y, from: this.lift.x, moved: 0 };
+      this.wake();
+      return;
+    }
     const b = this.hit(p);
     if (!b) return;
     e.preventDefault();
@@ -205,8 +255,15 @@ export class HeadView {
   }
   private move(e: PointerEvent) {
     const p = this.at(e);
+    if (this.gripped) {
+      const by = this.gripped.y - p.y;
+      this.gripped.moved = Math.max(this.gripped.moved, Math.abs(by));
+      this.gripped.to = Math.max(-0.05, Math.min(1.1, this.gripped.from + by / (this.R * LIFT)));
+      this.wake();
+      return;
+    }
     if (!this.held) {
-      this.canvas.style.cursor = this.hit(p) ? 'grab' : '';
+      this.canvas.style.cursor = this.onHair(p) || this.hit(p) ? 'grab' : '';
       return;
     }
     this.held.moved += Math.hypot(p.x - this.held.x, p.y - this.held.y);
@@ -215,8 +272,17 @@ export class HeadView {
     this.wake();
   }
   private up(_: PointerEvent) {
-    const { held } = this;
-    this.held = undefined;
+    const { held, gripped } = this;
+    this.held = this.gripped = undefined;
+    if (gripped) {
+      // A tap flips it. A pull has to go some of the way, and then it finishes by itself.
+      const was = this.lift.to > 0.5;
+      const x = this.lift.x;
+      const open = gripped.moved < 8 ? !was : was ? x > 0.7 : x > 0.25;
+      this.setLid(open);
+      this.wake();
+      return;
+    }
     if (!held) return;
     held.b.vs += 4;
     if (held.moved < 14) this.onTap(held.b.id);
@@ -227,6 +293,15 @@ export class HeadView {
     const way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[
       e.key
     ];
+    if (this.opts.lid) {
+      const flip = e.key === 'Enter' || e.key === ' ';
+      if (!this.open ? flip || e.key === 'ArrowUp' : flip) {
+        e.preventDefault();
+        e.stopPropagation();
+        return this.setLid(!this.open);
+      }
+      if (!this.open) return;
+    }
     const list = [...this.bubbles.values()].filter((b) => !b.gone);
     const here = this.bubbles.get(this.at_ ?? '');
     if (!list.length || (!way && e.key !== 'Enter' && e.key !== ' ')) return;
@@ -261,11 +336,13 @@ export class HeadView {
     this.last = now;
     this.step(dt / 2);
     this.step(dt / 2);
+    // With reduced motion there is one frame, so whatever was pushed has to come to rest in it.
+    const rest = calm() && !this.held;
+    if (rest) for (let i = 0; i < 90; i++) this.step(1 / 60);
     // Nothing but a slow drift is left after a few seconds, and half the frames show that as well.
     this.odd = !this.odd;
     if (this.odd || now - this.stirred < 5000) this.draw();
     // With reduced motion nothing drifts, so there is nothing to draw until something changes.
-    const rest = calm() && !this.held;
     this.frame = this.visible && !rest ? requestAnimationFrame((t) => this.tick(t)) : 0;
   }
 
@@ -335,6 +412,11 @@ export class HeadView {
     }
     for (const s of this.bursts) s.age += dt * 2.6;
     this.bursts = this.bursts.filter((s) => s.age < 1);
+    const { lift, gripped } = this;
+    if (gripped?.to !== undefined) {
+      lift.v += ((gripped.to - lift.x) * 420 - lift.v * 34) * dt;
+    } else lift.v += ((lift.to - lift.x) * 85 - lift.v * 9) * dt;
+    lift.x += lift.v * dt;
     this.nod.v += (-this.nod.x * 130 - this.nod.v * 9) * dt;
     this.nod.x += this.nod.v * dt;
     this.gaze.x += (this.gaze.tx - this.gaze.x) * Math.min(1, dt * 9);
@@ -350,9 +432,9 @@ export class HeadView {
     const layer = (paint: (c: CanvasRenderingContext2D) => void) => {
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(S * dpr);
-      canvas.height = Math.round(S * 1.06 * dpr);
+      canvas.height = Math.round(S * this.frameOf.h * dpr);
       const c = canvas.getContext('2d')!;
-      c.setTransform(dpr, 0, 0, dpr, (S / 2) * dpr, S * 0.5 * dpr);
+      c.setTransform(dpr, 0, 0, dpr, (S / 2) * dpr, S * this.frameOf.y * dpr);
       c.lineCap = c.lineJoin = 'round';
       c.strokeStyle = c.fillStyle = INK;
       paint(c);
@@ -376,21 +458,23 @@ export class HeadView {
       c.stroke();
     });
     const front = layer((c) => HAIR_FRONT[hair]?.(c, R));
-    return (this.still = { key, back, front });
+    const lid = layer((c) => this.opts.lid && wig(c, R));
+    return (this.still = { key, back, front, lid });
   }
 
   private draw() {
     const { ctx: c, S, R, dpr } = this;
-    const { back, front } = this.layers();
+    const { back, front, lid } = this.layers();
     const nod = this.nod.x * R * 0.06;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, c.canvas.width, c.canvas.height);
     c.drawImage(back, 0, nod * dpr);
-    c.setTransform(dpr, 0, 0, dpr, (S / 2) * dpr, (S * 0.5 + nod) * dpr);
+    c.setTransform(dpr, 0, 0, dpr, (S / 2) * dpr, (S * this.frameOf.y + nod) * dpr);
     c.lineCap = c.lineJoin = 'round';
     this.face();
     const list = [...this.bubbles.values()].sort((a, b) => a.r - b.r);
-    for (const b of list) this.bubble(b);
+    // With her hair down there is nothing to see, not even at the edge of the fringe.
+    if (!this.opts.lid || this.lift.x > 0.06) for (const b of list) this.bubble(b);
     for (const s of this.bursts) {
       c.globalAlpha = 1 - s.age;
       c.lineWidth = 2;
@@ -412,8 +496,17 @@ export class HeadView {
       c.lineWidth = 3.5;
       c.stroke();
     }
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.drawImage(front, 0, nod * dpr);
+    if (!this.opts.lid) {
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.drawImage(front, 0, nod * dpr);
+      return;
+    }
+    const { x } = this.lift;
+    const bob = x > 0.5 ? Math.sin(performance.now() / 700) * R * 0.025 * x : 0;
+    const [ox, oy] = [(S / 2) * dpr, S * this.frameOf.y * dpr];
+    c.setTransform(1, 0, 0, 1, ox + x * R * 0.1 * dpr, oy + (nod + bob - x * LIFT * R) * dpr);
+    c.rotate(x * 0.17);
+    c.drawImage(lid, -ox, -oy);
   }
 
   private bubble(b: Bubble) {
@@ -572,6 +665,48 @@ const cap = (c: CanvasRenderingContext2D, R: number, low: number, thick: number)
   skull(c, R);
   c.lineWidth = R * thick * 2;
   c.strokeStyle = INK;
+  c.stroke();
+  c.restore();
+};
+/** How far up the hair goes when it comes off, in heads. */
+const LIFT = 1.42;
+/** All her hair in one piece, fringe and all, so that it can come off like a lid. */
+const wig = (c: CanvasRenderingContext2D, R: number) => {
+  c.save();
+  c.beginPath();
+  c.moveTo(-R * 1.2, -R * 1.2);
+  c.lineTo(R * 1.2, -R * 1.2);
+  c.lineTo(R * 1.2, R * 0.3);
+  // The fringe, cut at home.
+  const locks = 7;
+  for (let i = 0; i < locks; i++) {
+    const [x0, x1] = [1.02 - (i * 2.04) / locks, 1.02 - ((i + 1) * 2.04) / locks];
+    const low = 0.5 - 0.09 * Math.abs(i - (locks - 1) / 2) * 0.55;
+    c.lineTo(R * x0, R * (low - 0.13));
+    c.quadraticCurveTo(R * (x0 + x1) * 0.5, R * (low + 0.1), R * x1, R * (low - 0.13));
+  }
+  c.lineTo(-R * 1.2, R * 0.3);
+  c.closePath();
+  c.clip();
+  c.beginPath();
+  skull(c, R * 1.012);
+  c.fillStyle = INK;
+  c.fill();
+  // Where the comb went.
+  c.strokeStyle = '#fffdf6';
+  c.lineWidth = R * 0.02;
+  c.globalAlpha = 0.5;
+  for (const k of [-0.78, -0.5, -0.24, 0.24, 0.5, 0.78]) {
+    c.beginPath();
+    c.moveTo(R * k * 0.16, -R * 0.86);
+    c.quadraticCurveTo(R * k * 1.06, -R * 0.55, R * k * 1.02, R * 0.22);
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+  c.lineWidth = R * 0.028;
+  c.beginPath();
+  c.moveTo(0, -R * 1.02);
+  c.lineTo(0, -R * 0.62);
   c.stroke();
   c.restore();
 };

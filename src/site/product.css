@@ -1,0 +1,225 @@
+@import './site.css';
+@import './marked.css';
+
+/* ------------------------------------------------------------ she nodded */
+
+.nod {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 3vw;
+}
+.talk {
+  display: grid;
+  justify-items: start;
+  gap: clamp(20px, 3.6svh, 40px);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.shut {
+  position: relative;
+  justify-self: center;
+  align-self: end;
+  width: min(100%, 72svh, 700px);
+  padding-bottom: 8%;
+}
+#her {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.19;
+  touch-action: pan-y;
+}
+#her:focus-visible {
+  outline: none;
+}
+.shut .slip {
+  bottom: 0;
+  width: 40%;
+  padding: 2.4% 2.4% 1.6%;
+}
+#yes {
+  position: absolute;
+  left: 71%;
+  top: 58%;
+  width: max-content;
+  max-width: 11.5em;
+  padding: 8px 18px 5px;
+  background: var(--label);
+  border: 2.5px solid var(--ink);
+  border-radius: 24px 24px 24px 4px;
+  color: var(--ink);
+  font: 700 clamp(1.05rem, 1.5vw, 1.4rem) / 1.2 var(--hand);
+}
+#yes:empty {
+  display: none;
+}
+#yes.new {
+  animation: pop var(--spring-time) var(--spring) backwards;
+}
+
+/* ------------------------------------------------------------ six days */
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(30px, 4vw, 64px) clamp(24px, 3.4vw, 56px);
+  margin-top: clamp(30px, 4.4vw, 64px);
+  padding: 0;
+  list-style: none;
+}
+.strip h3 {
+  margin-top: 16px;
+  font-size: clamp(1.4rem, 2vw, 2.1rem);
+}
+.strip img,
+.books img {
+  border: 2px solid var(--dark);
+  background: var(--paper);
+}
+
+/* ------------------------------------------------------------ the shelf */
+
+.books {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(26px, 3vw, 46px) clamp(16px, 2vw, 32px);
+  margin-top: clamp(30px, 4.4vw, 64px);
+}
+.books a {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.books .sticker {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  translate: -50% 0;
+  display: grid;
+  width: max-content;
+  max-width: 88%;
+  padding: 7px 20px 3px;
+  background: var(--label);
+  border: 2px solid var(--red);
+  outline: 1px solid var(--red);
+  outline-offset: -5px;
+  border-radius: 6px;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.2;
+}
+.books b {
+  color: var(--dark);
+  font: 650 1.1rem/1.2 var(--print);
+}
+.books em {
+  font: 700 1.15rem/1.25 var(--hand);
+  white-space: nowrap;
+}
+
+.get {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  align-items: center;
+  gap: clamp(36px, 6vw, 100px);
+}
+.get .read {
+  max-width: 20em;
+  margin-top: 1em;
+}
+.page.plain {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px 5vw;
+  padding-block: clamp(50px, 6vw, 90px);
+  font: 400 clamp(1.15rem, 1.5vw, 1.4rem) / 1.4 var(--print);
+}
+.page.plain b {
+  display: block;
+  font-size: 1.7em;
+  font-weight: 750;
+}
+.page.plain a {
+  color: inherit;
+  display: inline-block;
+  padding: 11px 0;
+  margin-top: -11px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .books a {
+    transition: scale var(--spring-time) var(--spring);
+  }
+  .books a:hover {
+    scale: 1.06;
+    z-index: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .nod,
+  .get,
+  .page.plain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nod {
+    align-content: space-between;
+    gap: 6px;
+  }
+  .talk {
+    gap: 12px;
+  }
+  .nod h1 {
+    font-size: clamp(2.4rem, min(11.6vw, 6.6svh), 5rem);
+  }
+  .buttons {
+    gap: 10px;
+  }
+  .buttons .push {
+    min-height: 54px;
+    padding-inline: 1em;
+    font-size: clamp(1.02rem, 4.7vw, 1.3rem);
+  }
+  .shut {
+    width: min(94%, 43svh);
+  }
+  #yes {
+    left: 62%;
+    top: 61%;
+    max-width: 9em;
+  }
+  .strip,
+  .books {
+    display: flex;
+    gap: 16px;
+    margin-inline: calc((var(--margin) + 20px) * -1) -20px;
+    padding: 4px 24px 34px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 24px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar,
+  .books::-webkit-scrollbar {
+    display: none;
+  }
+  .strip li,
+  .books a {
+    flex: 0 0 min(66vw, 460px);
+    scroll-snap-align: start;
+  }
+  .books a {
+    flex-basis: min(56vw, 420px);
+  }
+}
+@media (max-width: 900px) and (min-width: 761px) {
+  .strip li,
+  .books a {
+    flex-basis: 62vw;
+  }
+}

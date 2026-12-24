@@ -35,11 +35,13 @@
     "Do that once a day until the test. Some of it fades every night."
   ],
   "built": [
-    "Working a sum is a chain of small decisions. For each one, the engine generates the short rules a person could be using, merges the ones that always agree, and checks which are right. The wrong ideas are not a hand-written list.",
+    "Working a sum is a chain of small decisions. For each one, the engine generates the short rules a person could be using, merges the ones that always agree, and checks which are right. The wrong ideas are not a hand-written list. Four of the eight subjects also have a few added by hand.",
     "She gives each rule a chance. Your examples speak against the rules that don't fit, and that evidence fades overnight, so old ideas grow back.",
     "The hard part was showing thousands of rules at once. The page draws a few hundred complete ways of working from her beliefs, groups them by the answers they give, and turns each group into a bubble.",
     "Her handwriting is drawn stroke by stroke, and it slows down when she is unsure.",
-    "Trying out every rule used to freeze a slow phone for four seconds. Now it is about three times faster and stops to let the page draw, and the other pupils get ready while you teach the first."
+    "Trying out every rule used to freeze a slow phone for four seconds. Now it is about three times faster and stops to let the page draw, and the other pupils get ready while you teach the first.",
+    "The How it's made page runs the same engine again in front of you and times it, and lets you touch each of the 78 real mistakes from the 1985 report.",
+    "Every screenshot on the site is taken by a script that plays a real lesson."
   ],
   "stack": [
     {
@@ -92,11 +94,12 @@
     }
   ],
   "limits": [
+    "Nobody has tested whether teaching her helps people learn.",
     "She is a model, not a child. Nobody has compared a week with her to a week with a real pupil.",
     "What she can notice about a column comes from the same 1985 report as the 78 mistakes, so matching them is not a prediction.",
     "How fast she forgets and how hard each example hits were set by hand.",
     "She learns only from sums and choices. She can't understand an explanation in your own words.",
-    "Tested in desktop Chrome at laptop, tablet and phone sizes, with a slowed-down processor. Not yet on a real phone or in Safari."
+    "Tested in desktop Chrome at laptop, tablet and phone sizes, with a slowed-down processor and simulated touch. Not yet on a real phone, in Safari or in Firefox."
   ],
   "know": [
     "A wrong answer is often a rule, followed perfectly. Just the wrong rule.",

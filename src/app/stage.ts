@@ -184,8 +184,10 @@ export class Stage {
     const n = this.notions.find((x) => x.id === id);
     if (!n) return;
     const words = this.mind.words(n.rules, this.question);
+    const stuck = this.mind.works(n.rules, this.question).answer === undefined;
     this.speak(
-      words.map((w, i) => (i ? `Then ${w}.` : `${w[0]!.toUpperCase()}${w.slice(1)}.`)).join(' '),
+      words.map((w, i) => (i ? `Then ${w}.` : `${w[0]!.toUpperCase()}${w.slice(1)}.`)).join(' ') +
+        (stuck ? ' Then I get stuck.' : ''),
     );
     this.head.mood = n.right ? 'happy' : 'calm';
     if (write && this.phase === 'pick') {

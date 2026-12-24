@@ -1,0 +1,500 @@
+@import './site.css';
+
+/* ------------------------------------------------------------ five questions */
+
+.five {
+  --tall: clamp(84px, min(13vw, 21svh), 210px);
+  display: grid;
+  align-content: center;
+}
+.five h1 {
+  font-size: clamp(2.9rem, min(7.3vw, 11svh), 8.2rem);
+}
+.five .hand {
+  min-height: 2.6em;
+  margin-top: 0.7em;
+}
+#questions {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  padding: 0;
+  margin-top: clamp(10px, 3.4svh, 40px);
+  list-style: none;
+}
+#questions li {
+  display: grid;
+  grid-template-rows: var(--tall) auto;
+  justify-items: center;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+#questions b {
+  display: grid;
+  place-items: center;
+  width: calc(var(--tall) * max(var(--s), 0.17));
+  aspect-ratio: 1;
+  padding-top: 0.1em;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: #e4ebfa;
+  color: var(--ink);
+  font: 700 clamp(1.1rem, calc(4.2vw * var(--s)), 3.6rem) / 1 var(--hand);
+}
+#questions span {
+  align-self: start;
+  max-width: 9em;
+  color: var(--red);
+  font: 700 clamp(1.05rem, 1.4vw, 1.4rem) / 1.2 var(--hand);
+}
+.many {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 30px;
+  margin-top: clamp(20px, 3.4svh, 48px);
+}
+.many b {
+  min-width: 5.05em;
+  font: 750 clamp(2.2rem, min(6.6vw, 11svh), 6.4rem) / 1 var(--print);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.many span {
+  font: 400 clamp(1.16rem, 1.5vw, 1.45rem) / 1.4 var(--print);
+}
+#questions.empty b,
+#questions b:empty {
+  scale: 0;
+  transition: none;
+}
+#questions b {
+  transition: scale var(--spring-time) calc(var(--i, 0) * 110ms) var(--spring);
+}
+
+/* ------------------------------------------------------------ build a rule */
+
+.build,
+.week {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(30px, 6vw, 100px);
+}
+.build .read,
+.week .read {
+  max-width: 21em;
+  margin-top: 1em;
+}
+.machine {
+  display: grid;
+  gap: 24px;
+  padding: clamp(18px, 2.6vw, 38px);
+  background: var(--label);
+  box-shadow:
+    0 2px 0 #1b245018,
+    0 26px 40px -26px #1b245080;
+}
+.reels {
+  display: grid;
+  gap: 12px;
+}
+.reel {
+  display: grid;
+  grid-template-columns: 4.2em 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.reel span {
+  font: 650 1.1rem/1 var(--print);
+}
+.reel button {
+  min-height: 56px;
+  padding: 8px 10px 4px;
+  border: 2.5px solid var(--red);
+  border-radius: 28px;
+  color: var(--red);
+  font: 700 clamp(1.05rem, 1.35vw, 1.3rem) / 1.1 var(--hand);
+}
+.reel .op {
+  width: 56px;
+  padding: 6px 0 2px;
+  font-size: 1.6rem;
+}
+#made {
+  width: 100%;
+  height: clamp(110px, 12vw, 170px);
+}
+#verdictline {
+  min-height: 3.9em;
+  color: var(--red);
+  font: 700 1.25rem/1.3 var(--hand);
+  text-align: center;
+  justify-self: center;
+}
+#verdictline.luck {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------ 260 guesses */
+
+.see {
+  width: 100%;
+  max-width: min(620px, 78svh);
+  justify-self: center;
+  border-radius: 50%;
+  transition: background-color 0.4s;
+}
+.see.dark {
+  background: #c3cbe6;
+}
+#mind {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  contain: size;
+}
+.week .slide {
+  margin-top: 26px;
+}
+.key {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+}
+.key i {
+  width: 18px;
+  height: 18px;
+  background: var(--label);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.key b {
+  margin-left: 14px;
+  color: var(--red);
+  font: 700 1.35rem/1 var(--hand);
+}
+.key i.on {
+  margin-left: 14px;
+  background: var(--ink);
+}
+
+/* ------------------------------------------------------------ the parts of a screen */
+
+.map {
+  position: relative;
+  margin: clamp(30px, 4vw, 60px) 0;
+}
+.map img {
+  border: 2px solid var(--dark);
+}
+.map i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 4.4vw, 66px);
+  aspect-ratio: 1;
+  padding-top: 0.18em;
+  translate: -50% -50%;
+  background: var(--red);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font: 700 clamp(1.4rem, 2.3vw, 2.2rem) / 1 var(--print);
+}
+.parts ol {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px clamp(20px, 3vw, 50px);
+  padding: 0;
+  list-style: none;
+  counter-reset: part;
+}
+.parts li {
+  counter-increment: part;
+  font: 400 1.12rem/1.4 var(--print);
+}
+.parts li b {
+  display: block;
+  margin-bottom: 0.25em;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.parts li b::before {
+  content: counter(part) '  ';
+  white-space: pre;
+}
+
+/* ------------------------------------------------------------ mistakes real pupils made */
+
+.real {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: clamp(26px, 3.4vw, 54px) clamp(30px, 5vw, 90px);
+}
+.real h2,
+.real > .read,
+.pair {
+  grid-column: 1 / -1;
+}
+.real > .read {
+  max-width: 38em;
+}
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(4px, 0.5vw, 8px);
+}
+.wall button {
+  position: relative;
+  width: calc(var(--n) * clamp(12px, 1.12vw, 18px) + 5px);
+  aspect-ratio: 1;
+  border: 2px solid #ffffffb0;
+  border-radius: 3px;
+}
+.wall .on {
+  background: #fff;
+  border-color: #fff;
+}
+.wall [aria-pressed='true'] {
+  z-index: 1;
+  background: #ffd9de;
+  border-color: var(--red);
+  box-shadow: 0 0 0 4px var(--red);
+}
+.wall button:not(.on)[aria-pressed='true'] {
+  background: var(--red);
+}
+.wall button:focus-visible {
+  z-index: 2;
+  outline-color: #fff;
+}
+.one {
+  display: grid;
+  gap: 16px;
+  padding: clamp(18px, 2vw, 32px);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--dark);
+}
+.one svg {
+  width: 100%;
+  height: clamp(170px, 19vw, 270px);
+}
+.one p {
+  min-height: 6.4em;
+  text-align: center;
+  font: 400 1.1rem/1.35 var(--print);
+}
+.one b {
+  display: block;
+  margin-bottom: 0.3em;
+  color: var(--red);
+  font: 700 1.35rem/1.25 var(--hand);
+  text-wrap: balance;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px clamp(30px, 5vw, 90px);
+  margin: 0;
+}
+.pair dt {
+  font: 400 1.2rem/1.3 var(--print);
+}
+.pair dd {
+  margin: 0;
+  font: 750 clamp(1.7rem, 3.2vw, 3.3rem) / 1.02 var(--print);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------ what we chose */
+
+.chose ol {
+  display: grid;
+  margin-top: clamp(28px, 4vw, 60px);
+  padding: 0;
+  list-style: none;
+}
+.chose li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 8px clamp(30px, 5vw, 90px);
+  padding: clamp(18px, 2vw, 30px) 0;
+  border-top: 2px solid var(--grid);
+}
+.chose p:first-child {
+  font: 650 clamp(1.35rem, 2.1vw, 2.2rem) / 1.15 var(--print);
+}
+.chose p:last-child {
+  color: var(--red);
+  font: 700 clamp(1.25rem, 1.9vw, 1.95rem) / 1.25 var(--hand);
+}
+
+/* ------------------------------------------------------------ folded away */
+
+.sources summary {
+  padding: 16px 0 12px;
+  font: 650 clamp(1.4rem, 2.1vw, 2.1rem) / 1.2 var(--print);
+  cursor: pointer;
+}
+.sources ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px clamp(24px, 4vw, 64px);
+  padding: 10px 0 34px;
+  list-style: none;
+  font: 400 1.08rem/1.4 var(--print);
+}
+.sources a,
+.sources li b {
+  display: block;
+  padding: 14px 0 6px;
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 900px) {
+  .build,
+  .week,
+  .real {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .five {
+    align-content: start;
+  }
+  .five h1 {
+    font-size: clamp(2.7rem, min(12.8vw, 7.4svh), 6.4rem);
+  }
+  #questions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin-top: 14px;
+  }
+  #questions li {
+    grid-template: auto / 84px 1fr;
+    gap: 16px;
+    text-align: left;
+    justify-items: start;
+  }
+  #questions b {
+    justify-self: center;
+    width: calc(80px * max(var(--s), 0.4));
+    font-size: clamp(1.05rem, calc(9vw * var(--s)), 2.1rem);
+  }
+  #questions span {
+    align-self: center;
+    max-width: none;
+    font-size: 1.2rem;
+  }
+  .five .hand {
+    margin-top: 0.4em;
+  }
+  .many {
+    gap: 2px 20px;
+    margin-top: 12px;
+  }
+  .machine {
+    margin-inline: -10px;
+    padding: 18px 12px;
+  }
+  .reel {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .reel span {
+    grid-column: 1 / -1;
+  }
+  .see {
+    max-width: 56svh;
+  }
+  .parts ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .chose li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .map {
+    width: min(100%, 340px);
+    margin-inline: auto;
+  }
+  .map i {
+    left: var(--px);
+    top: var(--py);
+  }
+  /* Her sum comes first, so you can see it change while you touch the wall below. */
+  .one {
+    order: -1;
+    grid-column: 1 / -1;
+    grid-template-columns: 5fr 6fr;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .real h2,
+  .real > .read:not(:last-child) {
+    order: -2;
+  }
+  .one svg {
+    height: 150px;
+  }
+  .one p {
+    min-height: 0;
+    font-size: 1rem;
+    text-align: left;
+  }
+  .one b {
+    font-size: 1.18rem;
+  }
+  .wall {
+    gap: 5px;
+  }
+  .wall button {
+    width: calc(var(--n) * 9px + 16px);
+  }
+  .pair {
+    gap: 20px;
+  }
+  .pair dd {
+    font-size: 1.42rem;
+  }
+}
+@media (max-width: 900px) and (max-height: 700px) {
+  .five .many {
+    order: 1;
+  }
+  .five #questions {
+    order: 2;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  #questions {
+    margin-block: 20px;
+  }
+  #questions li {
+    grid-template: auto / 190px 1fr;
+    gap: 30px;
+  }
+  #questions b {
+    width: calc(180px * max(var(--s), 0.3));
+    font-size: calc(1.1rem + 2.6rem * var(--s));
+  }
+  #questions span {
+    font-size: 1.9rem;
+  }
+}
